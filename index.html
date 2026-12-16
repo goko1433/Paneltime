@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f5">
-<title>ENPARA TIMEPANEL PRO</title>
+<title>VAKTORA — Zamanla özgürleş</title>
 <style>
 :root{--bg:#f5f5f5;--white:#fff;--purple:#b04ba5;--purple-light:#dfc1dc;--text:#707070;--muted:#999;--line:#eee;--green:#54b98a;--red:#df7777;--blue:#27a8e8}
 *{box-sizing:border-box}
@@ -95,12 +95,12 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
 @media(max-width:650px){.span6,.span4{grid-column:span 12}.metrics{grid-template-columns:repeat(3,1fr)}.wrap{padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style>
-<link rel="stylesheet" href="./visual-v7.css?v=7">
+<link rel="stylesheet" href="./visual-v7.css?v=7"><link rel="stylesheet" href="./vaktora.css?v=8"><link rel="icon" href="./vaktora.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-title" content="Vaktora">
 </head>
 <body>
 <div class="wrap">
 <header class="top">
- <div class="brand">Enpara <small>TIMEPANEL PRO V7</small></div>
+ <div class="brand vkbrand"><span class="vklogo">V</span><span>VAKTORA<small>ZAMANLA ÖZGÜRLEŞ · V8</small></span></div>
  <div class="clock"><div id="clock">--</div><div>Finansal kontrol paneli</div></div>
 </header>
 <div class="colorline"><span></span><span></span><span></span><span></span></div>
@@ -109,8 +109,10 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
  <span class="status" id="wsStatus">BAĞLANIYOR</span>
 </section>
 <div class="grid">
-<section class="v7hero" id="v7overview"><div class="v7top"><span class="v7eyebrow">TIMEPANEL / BORÇ YOLCULUĞU</span><span class="v7live" id="v7live">PLAN</span></div><div class="v7amount" id="v7amount">—</div><div class="v7sub">Kalan tahmini borç · canlı hesaplama</div><div class="v7ringwrap"><div class="v7ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#e8a7fa"/><stop offset="1" stop-color="#b0ffd3"/></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="9"/><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 308"/></svg><div class="v7center"><b id="v7percent">0%</b><small>TAMAMLANDI</small></div></div><div class="v7stats"><div><small>Bugüne kadar azalan</small><b id="v7saved">—</b></div><div><small>Canlı hız / saniye</small><b id="v7speed">—</b></div><div><small>24 saatlik hız karşılığı</small><b id="v7day">—</b></div></div></div><div class="v7eyebrow">KİLOMETRE TAŞLARI</div><div class="v7milestones" id="v7milestones"><span class="v7mile">10%</span><span class="v7mile">25%</span><span class="v7mile">50%</span><span class="v7mile">75%</span><span class="v7mile">100%</span></div><div class="v7next" id="v7next">Plan oluşturduğunda hedeflerin burada görünecek.</div></section>
-<section class="card span12" id="v7analytics"><div class="card-head"><h3 class="section">Hız ivmesi</h3><span class="head-value" id="v7mult">—</span></div><div class="card-body"><div class="v7chartmeta"><span>İlk kayıt <b id="v7first">—</b></span><span>Son kayıt <b id="v7last">—</b></span></div><canvas id="v7plot" class="v7plot" aria-label="Kaydedilmiş planların saniyelik hız grafiği" role="img"></canvas><div class="v7axis"><span>İlk plan</span><span>Son plan</span></div><p class="notice" id="v7plotnote">Gerçek plan kayıtlarından oluşturulur; aynı para birimi karşılaştırılır.</p></div></section>
+<section class="v7hero" id="v7overview"><div class="v7top"><span class="v7eyebrow">VAKTORA / BORÇ YOLCULUĞU</span><span class="v7live" id="v7live">PLAN</span></div><div class="v7amount" id="v7amount">—</div><div class="v7sub">Kalan tahmini borç · canlı hesaplama</div><div class="v7ringwrap"><div class="v7ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#e8a7fa"/><stop offset="1" stop-color="#b0ffd3"/></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="9"/><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 308"/></svg><div class="v7center"><b id="v7percent">0%</b><small>TAMAMLANDI</small></div></div><div class="v7stats"><div><small>Bugüne kadar azalan</small><b id="v7saved">—</b></div><div><small>Canlı hız / saniye</small><b id="v7speed">—</b></div><div><small>24 saatlik hız karşılığı</small><b id="v7day">—</b></div></div></div><div class="v7eyebrow">KİLOMETRE TAŞLARI</div><div class="v7milestones" id="v7milestones"><span class="v7mile">10%</span><span class="v7mile">25%</span><span class="v7mile">50%</span><span class="v7mile">75%</span><span class="v7mile">100%</span></div><div class="v7next" id="v7next">Plan oluşturduğunda hedeflerin burada görünecek.</div></section>
+<section class="card span12" id="vklab"><div class="card-head"><h3 class="section">Zaman motoru</h3><span class="vktag">CANLI PLAN</span></div><div class="card-body"><div class="vkwave"><canvas id="vkwave" aria-hidden="true"></canvas><div><small>AKIŞ HIZI / SANİYE</small><strong id="vkflow">—</strong></div></div><div class="vkstats"><div><small>Zaman ilerlemesi</small><b id="vktime">—</b><div class="vktrack"><i id="vktimebar"></i></div></div><div><small>Sonraki hedefe kalan</small><b id="vknext">—</b></div></div></div></section>
+<section class="card span12"><div class="card-head"><h3 class="section">Hızlanma laboratuvarı</h3><span class="vktag">SENARYO</span></div><div class="card-body"><p class="notice">Aynı borç ve bitiş tarihiyle planı daha sonra yeniden başlatırsan ne olur? Gerçek kayıtların değişmez.</p><div class="vkstats"><div><small>Yeni başlangıç</small><b id="vksimdate">—</b></div><div><small>Yeni hız / sn</small><b id="vksimrate">—</b></div></div><canvas id="vkforecast" class="vkchart" role="img" aria-label="Tahmini hızlanma eğrisi"></canvas><div class="vkaxis"><span>Şimdi</span><span>Hedefe yakın</span></div><label for="vkslider" class="notice">Başlangıcı ileri taşı</label><input id="vkslider" type="range" min="0" max="99" value="50"><p class="notice" id="vksimnote"></p></div></section>
+<section class="card span12"><div class="card-head"><h3 class="section">Günlük plan haritası</h3><span class="vktag">TAHMİN</span></div><div class="card-body"><div class="vkcalhead"><button type="button" id="vkhprev" aria-label="Önceki ay">‹</button><b id="vkhmonth"></b><button type="button" id="vkhnext" aria-label="Sonraki ay">›</button></div><div id="vkhgrid" class="vkgrid"></div><p id="vkhdetail" class="vkpreview"></p><p class="notice">Renkler ilk planın teorik günlük azalmasını gösterir; gerçek ödeme geçmişi değildir.</p></div></section><section class="card span12" id="v7analytics"><div class="card-head"><h3 class="section">Hız ivmesi</h3><span class="head-value" id="v7mult">—</span></div><div class="card-body"><div class="v7chartmeta"><span>İlk kayıt <b id="v7first">—</b></span><span>Son kayıt <b id="v7last">—</b></span></div><canvas id="v7plot" class="v7plot" aria-label="Kaydedilmiş planların saniyelik hız grafiği" role="img"></canvas><div class="v7axis"><span>İlk plan</span><span>Son plan</span></div><p class="notice" id="v7plotnote">Gerçek plan kayıtlarından oluşturulur; aynı para birimi karşılaştırılır.</p></div></section>
 
 <section class="card span12">
  <div class="card-head"><h3 class="section">Birikmiş para</h3><span class="head-value" id="available">₺0,00</span></div>
@@ -182,8 +184,8 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
   <div class="field"><label>Aylık gelir</label><input id="fIncome" type="number" min="0" step="0.01"><small id="incomeUsd"></small></div>
   <div class="field"><label>Aylık borca ayrılan</label><input id="fMonthly" type="number" min="0" step="0.01"><small id="monthlyUsd"></small></div>
   <div class="field">
-   <label>Başlangıç tarihi ve saati (Türkiye)</label><input id="fStart" type="datetime-local" step="60"><button class="btn ghost" onclick="el('fStart').value=toLocalInput(Date.now())">Şimdi</button><small>Her kayıtta başlangıç borcu yeniden esas alınır.</small></div><div class="field"><label>Borç bitiş hedefi (Türkiye)</label>
-   <input id="fTarget" type="datetime-local" step="60">
+   <label>Başlangıç tarihi ve saati (Türkiye)</label><input id="fStart" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fStart">Takvimden gün ve saat seç ›</button><button class="btn ghost" onclick="el('fStart').value=toLocalInput(Date.now())">Şimdi</button><small>Her kayıtta başlangıç borcu yeniden esas alınır.</small></div><div class="field"><label>Borç bitiş hedefi (Türkiye)</label>
+   <input id="fTarget" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fTarget">Takvimden gün ve saat seç ›</button><div class="vkpreview" id="vkpreview"></div>
    <small>Gün, ay, yıl, saat ve dakika seç. Sayaç tam bu anda sıfırlanır.</small>
   </div>
   <div class="field"><label>Hesaplama yöntemi</label><select id="fMode"><option value="target">Hedef tarih ve saate göre</option><option value="monthly">Aylık birikime göre</option></select></div>
@@ -265,7 +267,7 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
  </div>
 </section>
 </div>
-<nav class="v7nav" aria-label="Hızlı gezinme"><button data-v7jump="v7overview">Özet</button><button data-v7jump="v7analytics">Grafik</button><button data-v7jump="v7vault">Kasa</button><button data-v7jump="v7records">Ödeme</button><button data-v7jump="v7settings">Ayarlar</button></nav><div class="foot">ENPARA · Kişisel finans takip paneli</div>
+<nav class="v7nav" aria-label="Hızlı gezinme"><button data-v7jump="v7overview">Özet</button><button data-v7jump="v7analytics">Grafik</button><button data-v7jump="v7vault">Kasa</button><button data-v7jump="v7records">Ödeme</button><button data-v7jump="v7settings">Ayarlar</button></nav><div class="foot">VAKTORA · Kişisel finans planlayıcısı</div>
 </div>
 <div id="toast" class="toast hidden"></div>
 
@@ -824,7 +826,7 @@ function drawLine(canvasId,values,labels,color){
 function backup(){
  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
- a.download='enpara-timepanel-yedek-'+new Date().toISOString().slice(0,10)+'.json';
+ a.download='vaktora-yedek-'+new Date().toISOString().slice(0,10)+'.json';
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function restore(event){
@@ -849,7 +851,7 @@ function exportCSV(){
  ...db.extraHistory.map(x=>['Ekstra borç ödemesi',x.note||'Kasadan borca',x.amount,x.currency,new Date(x.date).toISOString()])];
  const csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
- a.download='enpara-kayitlar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ a.download='vaktora-kayitlar.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 }
 function resetApp(){
  if(!confirm('Tüm uygulama verileri silinsin mi?'))return;
@@ -928,5 +930,5 @@ window.addEventListener('beforeunload',()=>{
 });
 </script>
 <script src="./visual-v7.js?v=7"></script>
-</body>
+<dialog id="vkdialog" class="vkdialog"><form method="dialog"><div class="vkcalhead"><h2 id="vktitle">Tarih seç</h2><button value="cancel" aria-label="Kapat">×</button></div><small>Türkiye saati · UTC+3</small><div class="vkcalhead"><button type="button" id="vkprev" aria-label="Önceki ay">‹</button><input type="month" id="vkmonth" aria-label="Ay ve yıl"><button type="button" id="vknmonth" aria-label="Sonraki ay">›</button></div><div id="vkgrid" class="vkgrid"></div><div class="vkquick"><button type="button" data-vkquick="now">Şimdi</button><button type="button" data-vkquick="week">+7 gün</button><button type="button" data-vkquick="end">Ay sonu</button></div><div class="vktimepick"><label>Saat<select id="vkhour"></select></label><label>Dakika<select id="vkminute"></select></label></div><div id="vkchosen" class="vkpreview"></div><button value="apply" class="btn primary vkapply">Tarihi uygula</button></form></dialog><script src="./vaktora.js?v=8"></script></body>
 </html>
