@@ -350,7 +350,7 @@ function targetTime(){
  if(!value)return 0;
  // Eski tarih formatı ile gelen verileri de destekle.
  if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
-  return new Date(value+'T23:59:59').getTime();
+  return parseTR(value);
  }
  const t=parseTR(value);
  return Number.isFinite(t)?t:0;
@@ -380,26 +380,45 @@ function ratePerMs(){
   if(duration>0)return base/duration;
   return 0;
  }
- return n(f.monthly)/(30.4375*86400000);
+ const anchor=new Date(n(f.lastAccrual)+10800000);
+ const monthStart=Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth(),1);
+ const nextMonth=Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth()+1,1);
+ return n(f.monthly)/(nextMonth-monthStart);
 }
 
 function accruedAt(timestamp){
  const f=db.finance;
  if(!f.lastAccrual||n(f.remaining)<=0)return 0;
  const elapsed=Math.max(0,timestamp-n(f.lastAccrual));
+ if(f.mode==='monthly'){
+  let cursor=n(f.lastAccrual),sum=0,end=Math.max(cursor,timestamp);
+  while(cursor<end&&sum<n(f.remaining)){
+   const d=new Date(cursor+10800000),y=d.getUTCFullYear(),m=d.getUTCMonth();
+   const start=Date.UTC(y,m,1)-10800000,next=Date.UTC(y,m+1,1)-10800000;
+   if(!Number.isFinite(next)||next<=cursor)break;
+   const stop=Math.min(next,end);
+   sum+=(stop-cursor)*n(f.monthly)/(next-start);
+   cursor=stop;
+   if(n(f.monthly)<=0)break;
+  }
+  return Math.min(n(f.remaining),sum);
+ }
  return Math.min(n(f.remaining),elapsed*ratePerMs());
 }
 function accrued(){return accruedAt(Date.now())}
 function remaining(){return Math.max(0,n(db.finance.remaining)-accrued())}
 function reduced(){return Math.max(0,n(db.finance.initial)-remaining())}
 function availableAccrual(){return Math.max(0,n(db.finance.accrualCarry)+accrued()-n(db.finance.transferred))}
-function secondRate(){return remaining()<=0||Date.now()<n(db.finance.lastAccrual)?0:ratePerMs()*1000}
+function secondRate(){const f=db.finance;if(remaining()<=0||Date.now()<n(f.lastAccrual))return 0;
+ if(f.mode==='monthly'){const d=new Date(Date.now()+10800000);return n(f.monthly)/((Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1))/1000)}
+ return ratePerMs()*1000}
 function dailyRate(){return secondRate()*86400}
 
 function estimatedFinish(){
  const r=remaining(),speed=ratePerMs()*1000;
  if(r<=0)return 'Tamamlandı';
  if(speed<=0)return '-';
+ if(db.finance.mode==='monthly')return 'Takvim bazlı değişken hız';
  return formatDateTime(Math.max(Date.now(),n(db.finance.lastAccrual))+r/speed*1000);
 }
 function daysLeft(){
@@ -606,7 +625,7 @@ function deleteVault(i){
  if(v.source==='debtPayment'){toast('Borç ödeme kayıtları doğrudan silinemez');return}
  if(v.source==='accrual'){
   const f=db.finance,amount=n(v.amount);
-  if(!confirm(money(amount,v.currency)+' tutarındaki aktarım geri alınsın mı?\nTutar kasadan çıkarılacak ve borca geri eklenecek.'))return;
+  if(!confirm(money(amount,v.currency)+' tutarındaki aktarım geri alınsın mı?\nTutar kasadan çıkarılacak; yalnızca aktif plana aitse borca geri eklenecek.'))return;
   const current=remaining();
   let converted=amount;
   if(v.currency!==f.currency)converted=fromTRY(tryValue(amount,v.currency),f.currency);
@@ -871,7 +890,7 @@ function renderAll(){
 }
 function tick(){
  const now=Date.now();
- el('clock').textContent=new Date().toLocaleString('tr-TR');
+ el('clock').textContent=new Date().toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
  updateUI();
  if(now-lastChartAt>15000){lastChartAt=now;drawCharts()}
  if(!tick.last||now-tick.last>10000){tick.last=now;renderRecords()}
@@ -895,7 +914,7 @@ document.addEventListener('visibilitychange',()=>{
  else{showAwayTime();renderRate();updateUI();renderVault();renderRecords();drawCharts()}
 });
 window.addEventListener('pagehide',updateLastSeen);
-window.addEventListener('pageshow',()=>{showAwayTime();renderAll()});
+window.addEventListener('pageshow',e=>{if(e.persisted){showAwayTime();renderRate();updateUI();renderVault();renderRecords();drawCharts()}});
 window.addEventListener('resize',()=>{
  clearTimeout(window.resizeTimer);window.resizeTimer=setTimeout(drawCharts,150);
 });
