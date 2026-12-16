@@ -3,7 +3,7 @@
 <html lang="tr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f5">
 <title>ENPARA TIMEPANEL PRO</title>
 <style>
@@ -99,7 +99,7 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
 <body>
 <div class="wrap">
 <header class="top">
- <div class="brand">Enpara <small>TIMEPANEL PRO</small></div>
+ <div class="brand">Enpara <small>TIMEPANEL PRO V6</small></div>
  <div class="clock"><div id="clock">--</div><div>Finansal kontrol paneli</div></div>
 </header>
 <div class="colorline"><span></span><span></span><span></span><span></span></div>
@@ -157,7 +157,7 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
   <div class="speed-item"><small>Saatlik azalma</small><strong id="hourlySpeed">₺0</strong></div>
   <div class="speed-item"><small>Günlük azalma</small><strong id="dailySpeed">₺0</strong></div>
   <div class="speed-item"><small>Tahmini bitiş</small><strong id="estimatedEnd">-</strong></div>
-  <div class="speed-item"><small>Hedefe kalan süre</small><strong id="remainingTime">-</strong></div>
+  <div class="speed-item"><small>Hedefe kalan süre</small><strong id="remainingTime">-</strong></div><div class="speed-item"><small>Önceki plan hızı</small><strong id="previousSpeed">-</strong></div><div class="speed-item highlight"><small>Önceki plana göre hız değişimi</small><strong id="speedChange">-</strong></div><div class="speed-item"><small>İlk plana göre hız değişimi</small><strong id="firstSpeedChange">-</strong></div><div class="speed-item"><small>Plan başlangıcı (TR)</small><strong id="startDisplay">-</strong></div><div class="speed-item" style="grid-column:1/-1"><small>Son plan hızları</small><div id="speedHistory"></div></div>
  </div>
 </section>
 
@@ -179,7 +179,7 @@ input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:aut
   <div class="field"><label>Aylık gelir</label><input id="fIncome" type="number" min="0" step="0.01"><small id="incomeUsd"></small></div>
   <div class="field"><label>Aylık borca ayrılan</label><input id="fMonthly" type="number" min="0" step="0.01"><small id="monthlyUsd"></small></div>
   <div class="field">
-   <label>Borç bitiş hedefi (tarih ve saat)</label>
+   <label>Başlangıç tarihi ve saati (Türkiye)</label><input id="fStart" type="datetime-local" step="60"><button class="btn ghost" onclick="el('fStart').value=toLocalInput(Date.now())">Şimdi</button><small>Her kayıtta başlangıç borcu yeniden esas alınır.</small></div><div class="field"><label>Borç bitiş hedefi (Türkiye)</label>
    <input id="fTarget" type="datetime-local" step="60">
    <small>Gün, ay, yıl, saat ve dakika seç. Sayaç tam bu anda sıfırlanır.</small>
   </div>
@@ -344,29 +344,28 @@ function toast(message){
 
 /* TARİH VE SAAT */
 
+function parseTR(v){if(!v)return 0;const t=Date.parse(v.length===10?v+'T23:59:59+03:00':v+'+03:00');return Number.isFinite(t)?t:0}
 function targetTime(){
  const value=db.finance.target;
  if(!value)return 0;
  // Eski tarih formatı ile gelen verileri de destekle.
  if(/^\d{4}-\d{2}-\d{2}$/.test(value)){
-  return new Date(value+'T23:59:59').getTime();
+  return parseTR(value);
  }
- const t=new Date(value).getTime();
+ const t=parseTR(value);
  return Number.isFinite(t)?t:0;
 }
 
 function formatDateTime(value){
  if(!value)return '-';
- let d=new Date(value);
+ let d=new Date(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)?parseTR(value):value);
  if(!Number.isFinite(d.getTime())&&/^\d{4}-\d{2}-\d{2}$/.test(value))d=new Date(value+'T23:59:59');
  if(!Number.isFinite(d.getTime()))return '-';
- return d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ return d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Istanbul'});
 }
 
 function toLocalInput(date){
- const d=new Date(date);
- const pad=x=>String(x).padStart(2,'0');
- return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'T'+pad(d.getHours())+':'+pad(d.getMinutes());
+ return new Date(new Date(date).getTime()+10800000).toISOString().slice(0,16);
 }
 
 /* BORÇ HESAPLAMA */
@@ -381,27 +380,46 @@ function ratePerMs(){
   if(duration>0)return base/duration;
   return 0;
  }
- return n(f.monthly)/(30.4375*86400000);
+ const anchor=new Date(n(f.lastAccrual)+10800000);
+ const monthStart=Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth(),1);
+ const nextMonth=Date.UTC(anchor.getUTCFullYear(),anchor.getUTCMonth()+1,1);
+ return n(f.monthly)/(nextMonth-monthStart);
 }
 
 function accruedAt(timestamp){
  const f=db.finance;
  if(!f.lastAccrual||n(f.remaining)<=0)return 0;
  const elapsed=Math.max(0,timestamp-n(f.lastAccrual));
+ if(f.mode==='monthly'){
+  let cursor=n(f.lastAccrual),sum=0,end=Math.max(cursor,timestamp);
+  while(cursor<end&&sum<n(f.remaining)){
+   const d=new Date(cursor+10800000),y=d.getUTCFullYear(),m=d.getUTCMonth();
+   const start=Date.UTC(y,m,1)-10800000,next=Date.UTC(y,m+1,1)-10800000;
+   if(!Number.isFinite(next)||next<=cursor)break;
+   const stop=Math.min(next,end);
+   sum+=(stop-cursor)*n(f.monthly)/(next-start);
+   cursor=stop;
+   if(n(f.monthly)<=0)break;
+  }
+  return Math.min(n(f.remaining),sum);
+ }
  return Math.min(n(f.remaining),elapsed*ratePerMs());
 }
 function accrued(){return accruedAt(Date.now())}
 function remaining(){return Math.max(0,n(db.finance.remaining)-accrued())}
 function reduced(){return Math.max(0,n(db.finance.initial)-remaining())}
-function availableAccrual(){return Math.max(0,accrued()-n(db.finance.transferred))}
-function secondRate(){return ratePerMs()*1000}
+function availableAccrual(){return Math.max(0,n(db.finance.accrualCarry)+accrued()-n(db.finance.transferred))}
+function secondRate(){const f=db.finance;if(remaining()<=0||Date.now()<n(f.lastAccrual))return 0;
+ if(f.mode==='monthly'){const d=new Date(Date.now()+10800000);return n(f.monthly)/((Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1)-Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1))/1000)}
+ return ratePerMs()*1000}
 function dailyRate(){return secondRate()*86400}
 
 function estimatedFinish(){
- const r=remaining(),speed=secondRate();
+ const r=remaining(),speed=ratePerMs()*1000;
  if(r<=0)return 'Tamamlandı';
  if(speed<=0)return '-';
- return formatDateTime(Date.now()+r/speed*1000);
+ if(db.finance.mode==='monthly')return 'Takvim bazlı değişken hız';
+ return formatDateTime(Math.max(Date.now(),n(db.finance.lastAccrual))+r/speed*1000);
 }
 function daysLeft(){
  const t=targetTime();
@@ -459,6 +477,13 @@ function updateUI(){
  el('dailySpeed').textContent=money(sec*86400,c,2);
  el('estimatedEnd').textContent=estimatedFinish();
  el('remainingTime').textContent=remainingTimeText();
+ const speeds=(f.speedHistory||[]).filter(x=>x.currency===c);
+ const latest=speeds[speeds.length-1],prev=speeds[speeds.length-2],first=speeds[0];
+ const change=x=>latest&&x&&x.speed>0?num((latest.speed/x.speed-1)*100,2)+'%':'-';
+ el('previousSpeed').textContent=prev?money(prev.speed,c,8):'-';
+ el('speedChange').textContent=change(prev);
+ el('firstSpeedChange').textContent=change(first);
+ el('startDisplay').textContent=formatDateTime(f.startedAt);
 
  const total=vaultTotalTRY();
  el('vaultTotal').textContent=money(total,'TRY');
@@ -488,7 +513,7 @@ function setRate(price,symbol){
  if(!Number.isFinite(price)||price<=0)return;
  if(symbol==='USDTTRY')db.rate.usdttry=price;
  if(symbol==='EURTRY')db.rate.eurtry=price;
- db.rate.updated=Date.now();save();renderRate();updateUI();renderVault();
+ db.rate.updated=Date.now();if(Date.now()-(setRate.last||0)>1000){setRate.last=Date.now();save();renderRate();updateUI();renderVault();}
 }
 function connectRate(){
  manualClose=false;clearTimeout(reconnectTimer);
@@ -521,7 +546,10 @@ function saveFinance(){
  const target=el('fTarget').value;
  if(v<=0){toast('Başlangıç borcunu gir');return}
  if(!target){toast('Borç bitiş tarihini ve saatini seç');return}
- const targetMs=new Date(target).getTime();
+ const targetMs=parseTR(target);
+ const startMs=parseTR(el("fStart").value);
+ if(!startMs||targetMs<=startMs){toast("Bitiş başlangıçtan sonra olmalı");return}
+ 
  if(!Number.isFinite(targetMs)){toast('Tarih ve saat geçersiz');return}
  if(el('fMode').value==='target'&&targetMs<=Date.now()){
   toast('Hedef zamanı gelecekte olmalı');return;
@@ -535,15 +563,21 @@ function saveFinance(){
  f.monthly=Math.max(0,n(el('fMonthly').value));
  f.target=target;
  f.mode=el('fMode').value;
- f.startedAt=Date.now();
- f.lastAccrual=Date.now();
+ f.startedAt=startMs;
+ f.lastAccrual=startMs;
  f.transferred=0;
  f.extraPaid=0;
+ f.accrualCarry=0;
+ f.planId=uid();
+ f.speedHistory=Array.isArray(f.speedHistory)?f.speedHistory:[];
+ f.speedHistory.push({start:startMs,target:targetMs,speed:ratePerMs()*1000,currency:f.currency,date:Date.now()});
+ f.speedHistory=f.speedHistory.slice(-100);
  save();renderAll();
  toast('Finans ayarları kaydedildi. Saat bazlı sayaç başlatıldı.');
 }
 function fillFinance(){
  const f=db.finance;
+ el('fStart').value=toLocalInput(f.startedAt||Date.now());
  el('fDebt').value=n(f.initial).toFixed(2);
  el('fCurrency').value=f.currency;
  el('fIncome').value=f.income;
@@ -561,6 +595,7 @@ function resetAccrual(){
  f.lastAccrual=Date.now();
  f.transferred=0;
  f.extraPaid=0;
+ f.accrualCarry=0;f.planId=uid();
  save();renderAll();
  toast('Sayaç sıfırlandı. Başlangıç borcuna göre yeni hız hesaplandı.');
 }
@@ -571,7 +606,7 @@ function transferToVault(){
  const f=db.finance;
  const amount=Math.floor(availableAccrual()*100)/100;
  if(amount<=0){toast('Aktarılacak birikim yok');return}
- db.vault.unshift({id:uid(),type:'in',amount,currency:f.currency,note:'Borç birikiminden kasaya aktarıldı',date:Date.now(),source:'accrual'});
+ db.vault.unshift({id:uid(),type:'in',amount,currency:f.currency,note:'Borç birikiminden kasaya aktarıldı',date:Date.now(),source:'accrual',planId:f.planId});
  f.transferred+=amount;
  save();renderAll();toast(money(amount,f.currency)+' kasaya aktarıldı');
 }
@@ -590,12 +625,15 @@ function deleteVault(i){
  if(v.source==='debtPayment'){toast('Borç ödeme kayıtları doğrudan silinemez');return}
  if(v.source==='accrual'){
   const f=db.finance,amount=n(v.amount);
-  if(!confirm(money(amount,v.currency)+' tutarındaki aktarım geri alınsın mı?\nTutar kasadan çıkarılacak ve borca geri eklenecek.'))return;
+  if(!confirm(money(amount,v.currency)+' tutarındaki aktarım geri alınsın mı?\nTutar kasadan çıkarılacak; yalnızca aktif plana aitse borca geri eklenecek.'))return;
   const current=remaining();
   let converted=amount;
   if(v.currency!==f.currency)converted=fromTRY(tryValue(amount,v.currency),f.currency);
   if(converted<=0){toast('Kur dönüşümü yapılamadı');return}
-  f.remaining=current+converted;
+  if(balance(v.currency)+1e-8<amount){toast('Aktarım tutarı artık kasada yok');return}
+   if(v.planId!==f.planId){db.vault.splice(i,1);save();renderAll();toast('Önceki plan aktarımı kasadan çıkarıldı');return}
+   f.accrualCarry=Math.max(0,n(f.accrualCarry)+accrued()-converted);
+   f.remaining=current+converted;
   f.lastAccrual=Date.now();
   f.transferred=Math.max(0,n(f.transferred)-amount);
   db.history.unshift({id:uid(),name:'Kasaya aktarım geri alındı',amount,currency:v.currency,paidAt:Date.now(),type:'transferUndo'});
@@ -622,13 +660,14 @@ function applyVaultToDebt(i){
  if(!v||v.type!=='in'||v.source==='debtPayment'){toast('Bu kayıt borç ödemesinde kullanılamaz');return}
  const f=db.finance,available=balance(v.currency);
  if(available<n(v.amount)){toast('Bu para kasada artık mevcut değil');return}
- const payment=fromTRY(tryValue(v.amount,v.currency),f.currency);
+ const payment=v.currency===f.currency?n(v.amount):fromTRY(tryValue(v.amount,v.currency),f.currency);
  if(payment<=0){toast('Gerekli döviz kuru henüz alınmadı');return}
  const current=remaining(),actual=Math.min(current,payment);
  if(actual<=0){toast('Ödenecek borç kalmamış');return}
- const cashDeduction=fromTRY(tryValue(actual,f.currency),v.currency);
+ const cashDeduction=v.currency===f.currency?actual:fromTRY(tryValue(actual,f.currency),v.currency);
  if(cashDeduction<=0||cashDeduction>available+0.000001){toast('Dönüşüm veya kasa bakiyesi yetersiz');return}
  if(!confirm(money(actual,f.currency)+' borçtan düşülsün mü?\nKasadan '+money(cashDeduction,v.currency)+' çıkacak.'))return;
+ f.accrualCarry=n(f.accrualCarry)+accrued();
  f.remaining=Math.max(0,current-actual);f.lastAccrual=Date.now();f.extraPaid=n(f.extraPaid)+actual;
  db.vault.unshift({id:uid(),type:'out',amount:cashDeduction,currency:v.currency,note:'Borç ödemesi: '+money(actual,f.currency),date:Date.now(),source:'debtPayment'});
  db.extraHistory.unshift({id:uid(),amount:actual,currency:f.currency,cashAmount:cashDeduction,cashCurrency:v.currency,date:Date.now(),note:'Kasadan borca aktarıldı'});
@@ -846,19 +885,19 @@ function showAwayTime(){
 
 function renderAll(){
  renderRate();updateUI();renderVault();renderRecords();renderHistory();renderExtraHistory();fillFinance();drawCharts();
+ el('speedHistory').textContent=(db.finance.speedHistory||[]).slice(-10).reverse().map(x=>formatDateTime(x.start)+' · '+money(x.speed,x.currency,8)+'/sn').join('\n');
+ el('speedHistory').style.whiteSpace='pre-line';
 }
 function tick(){
  const now=Date.now();
- el('clock').textContent=new Date().toLocaleString('tr-TR');
+ el('clock').textContent=new Date().toLocaleString('tr-TR',{timeZone:'Europe/Istanbul'});
  updateUI();
  if(now-lastChartAt>15000){lastChartAt=now;drawCharts()}
  if(!tick.last||now-tick.last>10000){tick.last=now;renderRecords()}
 }
 let frameCounter=0;
 function smoothCounter(){
- updateUI();
- frameCounter++;
- if(frameCounter%60===0)save();
+ if(!document.hidden&&Date.now()-(smoothCounter.last||0)>=100){smoothCounter.last=Date.now();updateUI()}
  requestAnimationFrame(smoothCounter);
 }
 
@@ -872,10 +911,10 @@ setInterval(tick,1000);
 
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)updateLastSeen();
- else{showAwayTime();renderAll()}
+ else{showAwayTime();renderRate();updateUI();renderVault();renderRecords();drawCharts()}
 });
 window.addEventListener('pagehide',updateLastSeen);
-window.addEventListener('pageshow',()=>{showAwayTime();renderAll()});
+window.addEventListener('pageshow',e=>{if(e.persisted){showAwayTime();renderRate();updateUI();renderVault();renderRecords();drawCharts()}});
 window.addEventListener('resize',()=>{
  clearTimeout(window.resizeTimer);window.resizeTimer=setTimeout(drawCharts,150);
 });
