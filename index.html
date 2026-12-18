@@ -3,14 +3,17 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#f5f6fa">
+    <meta name="theme-color" content="#0c0c1b">
     <title>VAKTORA — Zamanla özgürleş</title>
-    <link rel="stylesheet" href="./dashboard.css?v=1">
+    <link rel="stylesheet" href="./dashboard.css?v=2">
     <link rel="icon" href="./vaktora.svg" type="image/svg+xml">
     <meta name="apple-mobile-web-app-title" content="Vaktora">
-    <script defer src="./dashboard.js?v=1"></script>
+    <script defer src="./dashboard.js?v=2"></script>
+    <script defer src="./motion.js?v=1"></script>
+    <script defer src="./prism.js?v=1"></script>
   </head>
   <body>
+    <div class="sky" aria-hidden="true"><div class="mesh"></div></div>
     <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
       <symbol id="i-ozet" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></symbol>
       <symbol id="i-analiz" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 4 3 5-7"/></symbol>
@@ -28,6 +31,8 @@
       <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c6-5 8 5 15 0v11c-7 5-10-5-15 0"/></symbol>
     </svg>
     <header>
+      <div class="frost" aria-hidden="true"></div>
+      <div class="reading" aria-hidden="true"></div>
       <div class="wrap top">
         <a class="brand" href="#ozet"><img width="36" height="36" src="./vaktora.svg" alt="">VAKTORA</a>
         <nav aria-label="Ana menü"><a href="#ozet"><svg class="icon" aria-hidden="true"><use href="#i-ozet"/></svg>Özet</a>
@@ -36,7 +41,9 @@
           <a href="#odemeler"><svg class="icon" aria-hidden="true"><use href="#i-odemeler"/></svg>Ödemeler</a>
           <a href="#ayarlar"><svg class="icon" aria-hidden="true"><use href="#i-ayarlar"/></svg>Ayarlar</a>
         </nav>
-        <div class="clock" title="Türkiye saati"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">Türkiye saati</span></div>
+        <div class="clock" aria-label="Türkiye saati"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">Türkiye saati</span></div>
+        <button type="button" class="help" aria-describedby="hint" aria-label="Ekran hakkında bilgi" aria-expanded="false" aria-controls="hint"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.1 2.1Q12 12 12 13.5M12 16.7v.1"/></svg></button>
+        <div id="hint" role="tooltip" hidden></div>
       </div>
     </header>
     <main class="wrap">
@@ -47,41 +54,17 @@
         </div>
         <div class="overview">
           <section class="hero" id="v7overview">
-            <svg class="waves" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
-              <defs><path id="curve" d="M-15 205 C135 5 285 390 470 95 S645 72 690 60"/></defs>
-              <use href="#curve" transform="translate(0 -48) rotate(8.399999999999999 440 120)"/>
-              <use href="#curve" transform="translate(0 -44) rotate(7.699999999999999 440 120)"/>
-              <use href="#curve" transform="translate(0 -40) rotate(7.0 440 120)"/>
-              <use href="#curve" transform="translate(0 -36) rotate(6.3 440 120)"/>
-              <use href="#curve" transform="translate(0 -32) rotate(5.6 440 120)"/>
-              <use href="#curve" transform="translate(0 -28) rotate(4.8999999999999995 440 120)"/>
-              <use href="#curve" transform="translate(0 -24) rotate(4.199999999999999 440 120)"/>
-              <use href="#curve" transform="translate(0 -20) rotate(3.5 440 120)"/>
-              <use href="#curve" transform="translate(0 -16) rotate(2.8 440 120)"/>
-              <use href="#curve" transform="translate(0 -12) rotate(2.0999999999999996 440 120)"/>
-              <use href="#curve" transform="translate(0 -8) rotate(1.4 440 120)"/>
-              <use href="#curve" transform="translate(0 -4) rotate(0.7 440 120)"/>
-              <use href="#curve" transform="translate(0 0) rotate(0.0 440 120)"/>
-              <use href="#curve" transform="translate(0 4) rotate(-0.7 440 120)"/>
-              <use href="#curve" transform="translate(0 8) rotate(-1.4 440 120)"/>
-              <use href="#curve" transform="translate(0 12) rotate(-2.0999999999999996 440 120)"/>
-              <use href="#curve" transform="translate(0 16) rotate(-2.8 440 120)"/>
-              <use href="#curve" transform="translate(0 20) rotate(-3.5 440 120)"/>
-              <use href="#curve" transform="translate(0 24) rotate(-4.199999999999999 440 120)"/>
-              <use href="#curve" transform="translate(0 28) rotate(-4.8999999999999995 440 120)"/>
-              <use href="#curve" transform="translate(0 32) rotate(-5.6 440 120)"/>
-              <use href="#curve" transform="translate(0 36) rotate(-6.3 440 120)"/>
-              <use href="#curve" transform="translate(0 40) rotate(-7.0 440 120)"/>
-              <use href="#curve" transform="translate(0 44) rotate(-7.699999999999999 440 120)"/>
-              <use href="#curve" transform="translate(0 48) rotate(-8.399999999999999 440 120)"/>
-            </svg>
+            <div class="cosmos" aria-hidden="true">
+              <div class="stars"></div>
+              <div class="lens"></div>
+            </div>
             <div class="intro">
-              <div><span class="eyebrow">Borç planı</span>
+              <div><span class="eyebrow"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg>Borç planı</span>
                 <h2>İlk planını oluştur</h2>
-                <p>Borç tutarını ve hedef tarihini gir. Kalan borcunu ve günlük ilerlemeni buradan takip et.</p>
+                <p>Borç tutarını ve hedef tarihini gir, ilerlemeni takip et.</p>
                 <a class="btn light" href="#ayarlar">Plan oluştur <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
               </div>
-              <div class="orbit"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></div>
+
             </div>
             <div class="with-plan">
               <div class="hero-top">
@@ -91,7 +74,8 @@
                   <a class="edit" href="#ayarlar">Planı düzenle <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></a>
                 </div>
                 <div class="v7ring">
-                  <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#b9afff"></stop><stop offset="1" stop-color="#72f3da"></stop></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="9"></circle><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 308"></circle></svg><div class="v7center">
+                  <div class="dial" aria-hidden="true"></div>
+                  <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#b9afff"></stop><stop offset="1" stop-color="#72f3da"></stop></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="6"></circle><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="6" stroke-linecap="round" style="clip-path:inset(50%)"></circle></svg><div class="v7center">
                     <b id="v7percent">0%</b><small>Tamamlandı</small>
                   </div>
                 </div>
@@ -145,9 +129,9 @@
             </section>
             <section class="card ticker">
               <div class="card-head">
-                <h2><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>USDT / TRY · Binance TR</h2>
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>USDT / TRY</h2>
                 <span class="status" id="wsStatus">BAĞLANIYOR</span></div>
-              <div class="card-body"><strong id="rate">Kur bekleniyor…</strong><small id="rateMeta">Bağlantı kuruluyor</small></div>
+              <div class="card-body"><span class="exchange">Binance TR</span><strong id="rate">Kur bekleniyor…</strong><small id="rateMeta">Bağlantı kuruluyor</small></div>
             </section>
           </div>
           <div class="stack with-plan">
@@ -210,7 +194,7 @@
                 <h2><svg class="icon" aria-hidden="true"><use href="#i-analiz"></use></svg>Borç grafiği</h2>
               </div>
               <div class="card-body">
-                <canvas id="financeChart" class="chart" role="img" aria-label="Borç değişimi"></canvas><div class="chart-legend"><span><i style="background:#b04ba5"></i>Borç değişimi</span></div>
+                <canvas id="financeChart" class="chart" role="img" aria-label="Borç değişimi"></canvas><div class="chart-legend"><span><i style="background:#bfa4ff"></i>Borç değişimi</span></div>
               </div>
             </section>
             <section class="card">
@@ -219,7 +203,7 @@
               </div>
               <div class="card-body">
                 <p class="empty" id="noVaultChart" hidden>Bu para biriminde henüz kasa hareketi yok.</p>
-                <canvas id="vaultChart" class="chart" role="img" aria-label="Kasa bakiyesi"></canvas><div class="chart-legend"><span><i style="background:#27a8e8"></i>Kasa bakiyesi</span></div>
+                <canvas id="vaultChart" class="chart" role="img" aria-label="Kasa bakiyesi"></canvas><div class="chart-legend"><span><i style="background:#61e9d5"></i>Kasa bakiyesi</span></div>
               </div>
             </section>
           </div>
@@ -231,7 +215,8 @@
               </div>
               <div class="card-body">
                 <div class="vkwave">
-                  <canvas id="vkwave" aria-hidden="true"></canvas><div>
+                  <div id="vkwave" aria-hidden="true"><i></i><i></i><i></i></div>
+                  <div>
                     <small>AKIŞ HIZI / SANİYE</small><strong id="vkflow">—</strong>
                   </div>
                 </div>
@@ -269,18 +254,18 @@
             <div class="donut-area">
               <div class="donut">
                 <svg viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="48" fill="none" stroke="#f0edf0" stroke-width="12"></circle>
-                  <circle id="donutPaid" cx="60" cy="60" r="48" fill="none" stroke="#b04ba5" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 302"></circle>
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="#ffffff1a" stroke-width="12"></circle>
+                  <circle id="donutPaid" cx="60" cy="60" r="48" fill="none" stroke="#bfa4ff" stroke-width="12" stroke-linecap="round" style="clip-path:inset(50%)"></circle>
                 </svg><div class="donut-center">
                   <strong id="donutPercent">%0</strong><small>TAMAMLANDI</small>
                 </div>
               </div>
               <div class="legend">
                 <div class="legend-item">
-                  <span class="dot" style="background:#b04ba5"></span><span>Azalan: <b id="legendPaid">₺0</b></span>
+                  <span class="dot" style="background:#bfa4ff"></span><span>Azalan: <b id="legendPaid">₺0</b></span>
                 </div>
                 <div class="legend-item">
-                  <span class="dot" style="background:#eee"></span><span>Kalan: <b id="legendDebt">₺0</b></span>
+                  <span class="dot" style="background:#57566d"></span><span>Kalan: <b id="legendDebt">₺0</b></span>
                 </div>
               </div>
             </div>
@@ -717,6 +702,22 @@ function remainingTimeText(){
 
 /* EKRAN */
 
+// Reveal a fixed SVG ring from 12 o'clock. Both charts use a 120 × 120 viewBox.
+function paintArc(circle, percent) {
+ const value=Math.round(percent*100)/100;
+ if(circle.visualPercent===value)return;
+ circle.visualPercent=value;
+ if(value<=0||value>=100){
+  circle.style.clipPath=value<=0?'inset(50%)':'none';
+  return;
+ }
+ const corners=['100% 100%','0% 100%','0% 0%','100% 0%'];
+ const radians=value*Math.PI/50;
+ const edge=(50+75*Math.cos(radians))+'% '+(50+75*Math.sin(radians))+'%';
+ const points=['50% 50%','100% 50%',...corners.slice(0,Math.floor((value+12.5)/25)),edge];
+ circle.style.clipPath='polygon('+points.join(',')+')';
+}
+
 function updateUI(){
  const f=db.finance,r=remaining(),d=reduced(),a=availableAccrual(),c=f.currency,sec=secondRate();
  const percent=f.initial>0?Math.min(100,Math.max(0,d/f.initial*100)):0;
@@ -741,10 +742,9 @@ function updateUI(){
  el('progressPercent').textContent='%'+num(percent);
  el('paidPercent').textContent='%'+num(percent);
  el('donutPercent').textContent='%'+num(percent);
- el('debtProgress').style.width=percent+'%';
+ el('debtProgress').style.transform='scaleX('+percent/100+')';
 
- const circumference=2*Math.PI*48;
- el('donutPaid').setAttribute('stroke-dasharray',(circumference*percent/100)+' '+circumference);
+ paintArc(el('donutPaid'),percent);
 
  el('legendPaid').textContent=money(d,c);
  el('legendDebt').textContent=money(r,c);
@@ -827,7 +827,7 @@ function saveFinance(){
  const targetMs=parseTR(target);
  const startMs=parseTR(el("fStart").value);
  if(!startMs||targetMs<=startMs){toast("Bitiş başlangıçtan sonra olmalı");return}
- 
+
  if(!Number.isFinite(targetMs)){toast('Tarih ve saat geçersiz');return}
  if(el('fMode').value==='target'&&targetMs<=Date.now()){
   toast('Hedef zamanı gelecekte olmalı');return;
@@ -958,7 +958,7 @@ function renderVault(){
  const e=el('vaultList');
  if(!db.vault.length){e.innerHTML='<div class="empty">Henüz kasa hareketi yok.</div>';return}
  e.innerHTML=db.vault.slice(0,60).map((v,i)=>`
- <div class="item"><div><div class="name">${esc(v.note||'Kasa hareketi')}</div><div class="detail">${new Date(v.date).toLocaleString('tr-TR')} · ${v.currency}</div>${v.source==='accrual'?'<div class="detail" style="color:#b04ba5">Geri alınabilir aktarım</div>':''}</div>
+ <div class="item"><div><div class="name">${esc(v.note||'Kasa hareketi')}</div><div class="detail">${new Date(v.date).toLocaleString('tr-TR')} · ${v.currency}</div>${v.source==='accrual'?'<div class="detail" style="color:#bfa4ff">Geri alınabilir aktarım</div>':''}</div>
  <div><div class="amount">${v.type==='out'?'−':'+'}${money(v.amount,v.currency)}</div><div class="detail">${usdText(v.amount,v.currency)}</div><div class="actions">
  ${v.type==='in'&&v.source!=='debtPayment'?`<button class="btn good mini" onclick="applyVaultToDebt(${i})">Borçtan düş</button>`:''}
  <button class="btn mini" onclick="editVault(${i})">Düzenle</button>
@@ -1064,11 +1064,11 @@ function renderExtraHistory(){
 
 function drawCharts(){
  const f=db.finance,r=remaining();
- drawLine('financeChart',[n(f.initial),Math.max(0,(n(f.initial)+r)/2),r,0],['Başlangıç','Ara','Şimdi','Hedef'],'#b04ba5');
+ drawLine('financeChart',[n(f.initial),Math.max(0,(n(f.initial)+r)/2),r,0],['Başlangıç','Ara','Şimdi','Hedef'],'#bfa4ff');
  const c=f.currency,values=[0];let sum=0;
  db.vault.slice().reverse().filter(x=>x.currency===c).forEach(x=>{sum+=x.type==='out'?-n(x.amount):n(x.amount);values.push(sum)});
  const v=values.slice(-12);
- drawLine('vaultChart',v,v.map((_,i)=>String(i+1)),'#27a8e8');
+ drawLine('vaultChart',v,v.map((_,i)=>String(i+1)),'#61e9d5');
 }
 function drawLine(canvasId,values,labels,color){
  const canvas=el(canvasId);if(!canvas)return;
@@ -1076,21 +1076,21 @@ function drawLine(canvasId,values,labels,color){
  canvas.width=width*ratio;canvas.height=height*ratio;
  const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);
  const p=22,max=Math.max(1,...values),min=Math.min(0,...values),range=Math.max(1,max-min);
- ctx.clearRect(0,0,width,height);ctx.strokeStyle='#eee';
+ ctx.clearRect(0,0,width,height);ctx.strokeStyle='#ffffff18';
  for(let i=0;i<4;i++){const y=p+(height-p*2)*i/3;ctx.beginPath();ctx.moveTo(p,y);ctx.lineTo(width-p,y);ctx.stroke()}
  if(values.length<2)return;
  const points=values.map((v,i)=>({x:p+(width-p*2)*i/(values.length-1),y:height-p-(v-min)/range*(height-p*2)}));
  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
  ctx.lineTo(points[points.length-1].x,height-p);ctx.lineTo(points[0].x,height-p);ctx.closePath();
  const gradient=ctx.createLinearGradient(0,0,0,height);
- gradient.addColorStop(0,color==='#27a8e8'?'rgba(39,168,232,.2)':'rgba(176,75,165,.2)');
- gradient.addColorStop(1,'rgba(176,75,165,0)');
+ gradient.addColorStop(0,color==='#61e9d5'?'rgba(97,233,213,.3)':'rgba(177,142,255,.36)');
+ gradient.addColorStop(1,'rgba(177,142,255,0)');
  ctx.fillStyle=gradient;ctx.fill();
  ctx.beginPath();points.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));
  ctx.strokeStyle=color;ctx.lineWidth=2;ctx.lineJoin='round';ctx.stroke();
  points.forEach((q,i)=>{
   ctx.beginPath();ctx.arc(q.x,q.y,3,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
-  ctx.fillStyle='#999';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(labels[i]||'',q.x,height-4);
+  ctx.fillStyle='#c7c6db';ctx.font='10px Arial';ctx.textAlign='center';ctx.fillText(labels[i]||'',q.x,height-4);
  });
 }
 
@@ -1202,6 +1202,6 @@ window.addEventListener('beforeunload',()=>{
  if(socket)socket.close();
 });
 </script>
-<script src="./visual-v7.js?v=7"></script>
-<dialog aria-labelledby="vktitle" id="vkdialog" class="vkdialog"><form method="dialog"><div class="vkcalhead"><h2 id="vktitle">Tarih seç</h2><button value="cancel" aria-label="Kapat">×</button></div><small>Türkiye saati · UTC+3</small><div class="vkcalhead"><button type="button" id="vkprev" aria-label="Önceki ay">‹</button><input type="month" id="vkmonth" aria-label="Ay ve yıl"><button type="button" id="vknmonth" aria-label="Sonraki ay">›</button></div><div id="vkgrid" class="vkgrid"></div><div class="vkquick"><button type="button" data-vkquick="now">Şimdi</button><button type="button" data-vkquick="week">+7 gün</button><button type="button" data-vkquick="end">Ay sonu</button></div><div class="vktimepick"><label>Saat<select id="vkhour"></select></label><label>Dakika<select id="vkminute"></select></label></div><div id="vkchosen" class="vkpreview"></div><button value="apply" class="btn primary vkapply">Tarihi uygula</button></form></dialog><script src="./vaktora.js?v=8"></script></body>
+<script src="./visual-v7.js?v=9"></script>
+<dialog aria-labelledby="vktitle" id="vkdialog" class="vkdialog"><form method="dialog"><div class="vkcalhead"><h2 id="vktitle">Tarih seç</h2><button value="cancel" aria-label="Kapat">×</button></div><small>Türkiye saati · UTC+3</small><div class="vkcalhead"><button type="button" id="vkprev" aria-label="Önceki ay">‹</button><input type="month" id="vkmonth" aria-label="Ay ve yıl"><button type="button" id="vknmonth" aria-label="Sonraki ay">›</button></div><div id="vkgrid" class="vkgrid"></div><div class="vkquick"><button type="button" data-vkquick="now">Şimdi</button><button type="button" data-vkquick="week">+7 gün</button><button type="button" data-vkquick="end">Ay sonu</button></div><div class="vktimepick"><label>Saat<select id="vkhour"></select></label><label>Dakika<select id="vkminute"></select></label></div><div id="vkchosen" class="vkpreview"></div><button value="apply" class="btn primary vkapply">Tarihi uygula</button></form></dialog><script src="./vaktora.js?v=9"></script></body>
 </html>
