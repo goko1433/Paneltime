@@ -1,276 +1,549 @@
-
 <!DOCTYPE html>
 <html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f5f5f5">
-<title>VAKTORA — Zamanla özgürleş</title>
-<style>
-:root{--bg:#f5f5f5;--white:#fff;--purple:#b04ba5;--purple-light:#dfc1dc;--text:#707070;--muted:#999;--line:#eee;--green:#54b98a;--red:#df7777;--blue:#27a8e8}
-*{box-sizing:border-box}
-body{margin:0;padding:env(safe-area-inset-top) 0 calc(25px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font-family:"Roboto Condensed","Arial Narrow",Arial,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit}
-.wrap{max-width:850px;margin:auto;padding:0 12px}
-.top{height:66px;display:flex;justify-content:space-between;align-items:center;padding:0 5px}
-.brand{font-size:21px;font-weight:800;color:var(--purple);letter-spacing:.3px}
-.brand small{font-size:10px;color:#aaa;font-weight:600}
-.clock{text-align:right;font-size:11px;color:#888;line-height:1.5}
-.colorline{height:5px;display:flex;margin-bottom:18px}
-.colorline span{flex:1}
-.colorline span:nth-child(1){background:#b04ba5}.colorline span:nth-child(2){background:#ff9b16}.colorline span:nth-child(3){background:#8bc934}.colorline span:nth-child(4){background:#21a8e5}
-.ticker{background:white;border-radius:9px;padding:12px 15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
-.ticker small{font-size:10px;color:#999}
-.ticker strong{display:block;font-size:18px;margin-top:3px;color:#666}
-.status{font-size:10px;padding:5px 8px;border-radius:15px;border:1px solid #ddd}
-.ok{color:#42a87d;border-color:#9bd9bd}.bad{color:#d47777;border-color:#e6b5b5}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
-.span12{grid-column:span 12}.span6{grid-column:span 6}.span4{grid-column:span 4}
-.card{background:white;border-radius:10px;overflow:hidden;animation:cardIn .45s ease both}
-@keyframes cardIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
-.card-head{min-height:53px;display:flex;justify-content:space-between;align-items:center;padding:12px 15px;border-bottom:5px solid var(--bg)}
-.section{font-size:15px;font-weight:700;color:var(--purple);margin:0}
-.head-value{font-size:17px;font-weight:700;color:#707070;text-align:right}
-.card-body{padding:8px 15px 12px}
-.balance-row{min-height:43px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}
-.balance-row strong{font-size:14px;font-weight:600;white-space:nowrap}
-.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 15px 15px;border-top:5px solid var(--bg)}
-.metric{min-width:0;padding:5px 0}.metric label{display:block;font-size:10px;color:#999;margin-bottom:6px}.metric b{font-size:13px;font-weight:600;overflow-wrap:anywhere}
-.field{display:flex;flex-direction:column;gap:5px;flex:1;min-width:100px;margin-bottom:10px}
-.field label{font-size:11px;color:#888}
-.field input,.field select{width:100%;min-width:0;background:#fafafa;border:1px solid #e8e8e8;border-radius:6px;padding:10px;color:#555;outline:none;font-size:13px;min-height:39px}
-.field input:focus,.field select:focus{border-color:#c78ac0}
-.field small{font-size:10px;color:#aaa}
-input[type="datetime-local"]{width:100%;min-width:0;display:block;appearance:auto;-webkit-appearance:auto}
-.row{display:flex;gap:9px;flex-wrap:wrap}
-.btn{border:1px solid #e6d3e4;background:white;color:var(--purple);border-radius:6px;padding:9px 12px;font-size:11px;font-weight:600;cursor:pointer;transition:all .2s ease}
-.btn:active{opacity:.65;transform:scale(.97)}
-.primary{background:var(--purple);color:white;border-color:var(--purple)}
-.good{color:#419c75;border-color:#b6dfcc}.danger{color:#c66e6e;border-color:#e7c3c3}.ghost{background:#f8f8f8}
-.notice{font-size:10px;line-height:1.5;color:#999;margin-top:10px}
-.list{display:flex;flex-direction:column}
-.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f0f0f0;animation:itemIn .3s ease}
-@keyframes itemIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
-.item:last-child{border-bottom:0}
-.name{font-size:13px;color:#666;font-weight:500;overflow-wrap:anywhere}
-.detail{font-size:10px;color:#aaa;margin-top:4px;line-height:1.5}
-.amount{text-align:right;font-size:13px;font-weight:600;white-space:nowrap}
-.actions{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap;margin-top:6px}
-.mini{padding:5px 7px;font-size:10px}
-.tabs{display:flex;gap:5px;overflow-x:auto;padding:10px 0}
-.tab{border:1px solid #e9e1e8;background:white;color:#888;border-radius:20px;padding:6px 11px;white-space:nowrap;font-size:10px}
-.tab.active{background:#b04ba5;color:white;border-color:#b04ba5}
-.empty{text-align:center;padding:20px 8px;color:#aaa;font-size:11px}
-.divider{height:1px;background:#eee;margin:12px 0}
-.chart{width:100%;height:165px;display:block}
-.hidden{display:none!important}
-.foot{text-align:center;color:#aaa;font-size:10px;padding:18px 0}
-.toast{position:fixed;z-index:999;bottom:25px;left:50%;transform:translateX(-50%);background:#555;color:white;padding:12px 17px;border-radius:8px;font-size:12px;max-width:90%;text-align:center;box-shadow:0 5px 20px rgba(0,0,0,.15);animation:toastIn .25s ease}
-@keyframes toastIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}
-.progress-wrap{padding:15px 15px 12px}
-.progress-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
-.progress-top span{font-size:11px;color:#999}.progress-top strong{font-size:13px;color:var(--purple)}
-.progress{height:9px;background:#f0edf0;border-radius:20px;overflow:hidden}
-.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#b04ba5,#df9ad4);border-radius:20px;transition:width .5s ease;position:relative}
-.progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.5s infinite}
-@keyframes shine{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
-.progress-label{display:flex;justify-content:space-between;margin-top:7px;font-size:10px;color:#aaa}
-.donut-area{display:flex;align-items:center;justify-content:center;gap:20px;padding:12px 5px;flex-wrap:wrap}
-.donut{width:130px;height:130px;position:relative;flex-shrink:0}
-.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
-.donut-center{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
-.donut-center strong{font-size:17px;color:#666}.donut-center small{font-size:9px;color:#aaa}
-.legend{display:flex;flex-direction:column;gap:12px}
-.legend-item{display:flex;align-items:center;gap:7px;font-size:11px;color:#888}
-.dot{width:8px;height:8px;border-radius:50%}
-.speed-box{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 15px 14px}
-.speed-item{background:#fafafa;padding:10px;border-radius:7px}
-.speed-item small{display:block;color:#999;font-size:10px;margin-bottom:5px}
-.speed-item strong{font-size:14px;color:#666}
-.speed-item.highlight{background:#faf4fa;border:1px solid #f0e5ef}
-.speed-item.highlight strong{color:var(--purple)}
-.chart-legend{display:flex;justify-content:center;gap:16px;padding:5px 0 10px;font-size:10px;color:#999}
-.chart-legend span{display:flex;align-items:center;gap:5px}
-.chart-legend i{width:7px;height:7px;border-radius:50%;display:inline-block}
-@media(max-width:650px){.span6,.span4{grid-column:span 12}.metrics{grid-template-columns:repeat(3,1fr)}.wrap{padding:0 12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-</style>
-<link rel="stylesheet" href="./visual-v7.css?v=7"><link rel="stylesheet" href="./vaktora.css?v=8"><link rel="icon" href="./vaktora.svg" type="image/svg+xml"><meta name="apple-mobile-web-app-title" content="Vaktora">
-</head>
-<body>
-<div class="wrap">
-<header class="top">
- <div class="brand vkbrand"><span class="vklogo">V</span><span>VAKTORA<small>ZAMANLA ÖZGÜRLEŞ · V8</small></span></div>
- <div class="clock"><div id="clock">--</div><div>Finansal kontrol paneli</div></div>
-</header>
-<div class="colorline"><span></span><span></span><span></span><span></span></div>
-<section class="ticker">
- <div><small>BINANCE TR · USDT / TRY CANLI KUR</small><strong id="rate">Kur bekleniyor...</strong><small id="rateMeta">Bağlantı kuruluyor</small></div>
- <span class="status" id="wsStatus">BAĞLANIYOR</span>
-</section>
-<div class="grid">
-<section class="v7hero" id="v7overview"><div class="v7top"><span class="v7eyebrow">VAKTORA / BORÇ YOLCULUĞU</span><span class="v7live" id="v7live">PLAN</span></div><div class="v7amount" id="v7amount">—</div><div class="v7sub">Kalan tahmini borç · canlı hesaplama</div><div class="v7ringwrap"><div class="v7ring"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#e8a7fa"/><stop offset="1" stop-color="#b0ffd3"/></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="9"/><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 308"/></svg><div class="v7center"><b id="v7percent">0%</b><small>TAMAMLANDI</small></div></div><div class="v7stats"><div><small>Bugüne kadar azalan</small><b id="v7saved">—</b></div><div><small>Canlı hız / saniye</small><b id="v7speed">—</b></div><div><small>24 saatlik hız karşılığı</small><b id="v7day">—</b></div></div></div><div class="v7eyebrow">KİLOMETRE TAŞLARI</div><div class="v7milestones" id="v7milestones"><span class="v7mile">10%</span><span class="v7mile">25%</span><span class="v7mile">50%</span><span class="v7mile">75%</span><span class="v7mile">100%</span></div><div class="v7next" id="v7next">Plan oluşturduğunda hedeflerin burada görünecek.</div></section>
-<section class="card span12" id="vklab"><div class="card-head"><h3 class="section">Zaman motoru</h3><span class="vktag">CANLI PLAN</span></div><div class="card-body"><div class="vkwave"><canvas id="vkwave" aria-hidden="true"></canvas><div><small>AKIŞ HIZI / SANİYE</small><strong id="vkflow">—</strong></div></div><div class="vkstats"><div><small>Zaman ilerlemesi</small><b id="vktime">—</b><div class="vktrack"><i id="vktimebar"></i></div></div><div><small>Sonraki hedefe kalan</small><b id="vknext">—</b></div></div></div></section>
-<section class="card span12"><div class="card-head"><h3 class="section">Hızlanma laboratuvarı</h3><span class="vktag">SENARYO</span></div><div class="card-body"><p class="notice">Aynı borç ve bitiş tarihiyle planı daha sonra yeniden başlatırsan ne olur? Gerçek kayıtların değişmez.</p><div class="vkstats"><div><small>Yeni başlangıç</small><b id="vksimdate">—</b></div><div><small>Yeni hız / sn</small><b id="vksimrate">—</b></div></div><canvas id="vkforecast" class="vkchart" role="img" aria-label="Tahmini hızlanma eğrisi"></canvas><div class="vkaxis"><span>Şimdi</span><span>Hedefe yakın</span></div><label for="vkslider" class="notice">Başlangıcı ileri taşı</label><input id="vkslider" type="range" min="0" max="99" value="50"><p class="notice" id="vksimnote"></p></div></section>
-<section class="card span12"><div class="card-head"><h3 class="section">Günlük plan haritası</h3><span class="vktag">TAHMİN</span></div><div class="card-body"><div class="vkcalhead"><button type="button" id="vkhprev" aria-label="Önceki ay">‹</button><b id="vkhmonth"></b><button type="button" id="vkhnext" aria-label="Sonraki ay">›</button></div><div id="vkhgrid" class="vkgrid"></div><p id="vkhdetail" class="vkpreview"></p><p class="notice">Renkler ilk planın teorik günlük azalmasını gösterir; gerçek ödeme geçmişi değildir.</p></div></section><section class="card span12" id="v7analytics"><div class="card-head"><h3 class="section">Hız ivmesi</h3><span class="head-value" id="v7mult">—</span></div><div class="card-body"><div class="v7chartmeta"><span>İlk kayıt <b id="v7first">—</b></span><span>Son kayıt <b id="v7last">—</b></span></div><canvas id="v7plot" class="v7plot" aria-label="Kaydedilmiş planların saniyelik hız grafiği" role="img"></canvas><div class="v7axis"><span>İlk plan</span><span>Son plan</span></div><p class="notice" id="v7plotnote">Gerçek plan kayıtlarından oluşturulur; aynı para birimi karşılaştırılır.</p></div></section>
-
-<section class="card span12">
- <div class="card-head"><h3 class="section">Birikmiş para</h3><span class="head-value" id="available">₺0,00</span></div>
- <div class="card-body">
-  <div class="balance-row"><span>Bugüne kadar biriken</span><strong id="reduced">₺0,00</strong></div>
-  <div class="balance-row"><span>Kasaya aktarılan</span><strong id="transferredDisplay">₺0,00</strong></div>
-  <div class="balance-row"><span>Başlangıç borcu</span><strong id="initialDisplay">₺0,00</strong></div>
-  <div class="balance-row"><span>Hedefe kalan gün</span><strong id="remainingDays">-</strong></div>
- </div>
-</section>
-
-<section class="card span12">
- <div class="card-head"><h3 class="section">Kalan borç</h3><span class="head-value" id="debtMain">₺0,00</span></div>
- <div class="progress-wrap">
-  <div class="progress-top"><span>Borç ödeme ilerlemesi</span><strong id="progressPercent">%0</strong></div>
-  <div class="progress"><div class="progress-fill" id="debtProgress"></div></div>
-  <div class="progress-label"><span>Başlangıç</span><span>Hedef: %100</span></div>
- </div>
- <div class="card-body">
-  <div class="balance-row"><span>USD karşılığı</span><strong id="debtUsd">-</strong></div>
-  <div class="balance-row"><span>Hedef tarihi ve saati</span><strong id="targetDate">-</strong></div>
-  <div class="balance-row"><span>Aylık borç ödemesi</span><strong id="monthlyDisplay">₺0,00</strong></div>
-  <div class="balance-row"><span>Ekstra ödemeler</span><strong id="extraPaidDisplay">₺0,00</strong></div>
- </div>
- <div class="metrics">
-  <div class="metric"><label>Azalan borç</label><b id="reducedUsd">-</b></div>
-  <div class="metric"><label>Hedefe kalan</label><b id="remainingUsd">-</b></div>
-  <div class="metric"><label>Durum</label><b id="debtStatus">Aktif</b></div>
- </div>
-</section>
-
-<section class="card span12">
- <div class="card-head"><h3 class="section">Borç ödeme analizi</h3><span class="head-value" id="paidPercent">%0</span></div>
- <div class="donut-area">
-  <div class="donut"><svg viewBox="0 0 120 120">
-   <circle cx="60" cy="60" r="48" fill="none" stroke="#f0edf0" stroke-width="12"/>
-   <circle id="donutPaid" cx="60" cy="60" r="48" fill="none" stroke="#b04ba5" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 302"/>
-  </svg><div class="donut-center"><strong id="donutPercent">%0</strong><small>TAMAMLANDI</small></div></div>
-  <div class="legend">
-   <div class="legend-item"><span class="dot" style="background:#b04ba5"></span><span>Azalan: <b id="legendPaid">₺0</b></span></div>
-   <div class="legend-item"><span class="dot" style="background:#eee"></span><span>Kalan: <b id="legendDebt">₺0</b></span></div>
-  </div>
- </div>
- <div class="speed-box">
-  <div class="speed-item highlight"><small>Saniyelik borç azalma hızı</small><strong id="secondSpeed">₺0,00000000 / sn</strong></div>
-  <div class="speed-item"><small>Dakikalık azalma</small><strong id="minuteSpeed">₺0</strong></div>
-  <div class="speed-item"><small>Saatlik azalma</small><strong id="hourlySpeed">₺0</strong></div>
-  <div class="speed-item"><small>Günlük azalma</small><strong id="dailySpeed">₺0</strong></div>
-  <div class="speed-item"><small>Tahmini bitiş</small><strong id="estimatedEnd">-</strong></div>
-  <div class="speed-item"><small>Hedefe kalan süre</small><strong id="remainingTime">-</strong></div><div class="speed-item"><small>Önceki plan hızı</small><strong id="previousSpeed">-</strong></div><div class="speed-item highlight"><small>Önceki plana göre hız değişimi</small><strong id="speedChange">-</strong></div><div class="speed-item"><small>İlk plana göre hız değişimi</small><strong id="firstSpeedChange">-</strong></div><div class="speed-item"><small>Plan başlangıcı (TR)</small><strong id="startDisplay">-</strong></div><div class="speed-item" style="grid-column:1/-1"><small>Son plan hızları</small><div id="speedHistory"></div></div>
- </div>
-</section>
-
-<section class="card span12">
- <div class="card-head"><h3 class="section" id="v7vault">Kasa bakiyesi</h3><span class="head-value" id="vaultTotal">₺0,00</span></div>
- <div class="card-body">
-  <div class="balance-row"><span>USD karşılığı</span><strong id="vaultUsd">-</strong></div>
-  <div class="balance-row"><span>Kasaya giriş sayısı</span><strong id="vaultCount">0</strong></div>
-  <button class="btn good" style="width:100%;margin-top:8px" onclick="transferToVault()">Biriken tutarı kasaya aktar</button>
-  <p class="notice">Aktarım kaydındaki “Geri al” işlemi tutarı kasadan çıkarır ve borç hesabına geri ekler.</p>
- </div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section" id="v7settings">Finans ayarları</h3></div>
- <div class="card-body">
-  <div class="field"><label>Başlangıç borcu (sabit)</label><input id="fDebt" type="number" min="0" step="0.01"></div>
-  <div class="field"><label>Para birimi</label><select id="fCurrency"><option value="TRY">TRY · Türk lirası</option><option value="USD">USD · Dolar</option><option value="EUR">EUR · Euro</option></select></div>
-  <div class="field"><label>Aylık gelir</label><input id="fIncome" type="number" min="0" step="0.01"><small id="incomeUsd"></small></div>
-  <div class="field"><label>Aylık borca ayrılan</label><input id="fMonthly" type="number" min="0" step="0.01"><small id="monthlyUsd"></small></div>
-  <div class="field">
-   <label>Başlangıç tarihi ve saati (Türkiye)</label><input id="fStart" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fStart">Takvimden gün ve saat seç ›</button><button class="btn ghost" onclick="el('fStart').value=toLocalInput(Date.now())">Şimdi</button><small>Her kayıtta başlangıç borcu yeniden esas alınır.</small></div><div class="field"><label>Borç bitiş hedefi (Türkiye)</label>
-   <input id="fTarget" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fTarget">Takvimden gün ve saat seç ›</button><div class="vkpreview" id="vkpreview"></div>
-   <small>Gün, ay, yıl, saat ve dakika seç. Sayaç tam bu anda sıfırlanır.</small>
-  </div>
-  <div class="field"><label>Hesaplama yöntemi</label><select id="fMode"><option value="target">Hedef tarih ve saate göre</option><option value="monthly">Aylık birikime göre</option></select></div>
-  <button class="btn primary" onclick="saveFinance()">Ayarları kaydet</button>
-  <button class="btn ghost" onclick="resetAccrual()">Sayacı sıfırla</button>
-  <p class="notice">Başlangıç borcu sabit kalır. Sayaç sıfırlandığında başlangıç borcu yeniden esas alınır. Saniyelik hız, seçilen hedef saatine göre hesaplanır.</p>
- </div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Kasa hareketi ekle</h3></div>
- <div class="card-body">
-  <div class="field"><label>İşlem türü</label><select id="vType"><option value="in">Para ekle</option><option value="out">Para çek</option></select></div>
-  <div class="field"><label>Tutar</label><input id="vAmount" type="number" min="0.01" step="0.01" placeholder="0,00"></div>
-  <div class="field"><label>Para birimi</label><select id="vCurrency"><option>TRY</option><option>USD</option><option>EUR</option></select></div>
-  <div class="field"><label>Açıklama</label><input id="vNote" placeholder="Açıklama"></div>
-  <button class="btn primary" onclick="addVault()">Kasaya işle</button>
-  <div class="divider"></div><div id="vaultList" class="list"></div>
- </div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Ödeme / hatırlatma ekle</h3></div>
- <div class="card-body">
-  <div class="field"><label>Kayıt adı</label><input id="rName" placeholder="Örn. Kasko"></div>
-  <div class="field"><label>Tutar</label><input id="rAmount" type="number" min="0" step="0.01"></div>
-  <div class="field"><label>Vade tarihi ve saati</label><input id="rDue" type="datetime-local" step="60"></div>
-  <div class="field"><label>Tür</label><select id="rType"><option value="payment">Ödeme</option><option value="reminder">Hatırlatma</option></select></div>
-  <div class="field"><label>Tekrar</label><select id="rRepeat"><option value="none">Tek seferlik</option><option value="monthly">Her ay</option><option value="yearly">Her yıl</option></select></div>
-  <div class="field"><label>Not</label><input id="rNote" placeholder="İsteğe bağlı"></div>
-  <button class="btn primary" onclick="addRecord()">Kaydı ekle</button>
- </div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section" id="v7records">Ödemeler ve hatırlatmalar</h3></div>
- <div class="card-body">
-  <div class="tabs">
-   <button class="tab active" onclick="setFilter('all',this)">Tümü</button>
-   <button class="tab" onclick="setFilter('payment',this)">Ödemeler</button>
-   <button class="tab" onclick="setFilter('reminder',this)">Hatırlatmalar</button>
-   <button class="tab" onclick="setFilter('late',this)">Geciken</button>
-  </div>
-  <div id="recordList" class="list"></div>
- </div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Ödeme geçmişi</h3></div>
- <div class="card-body"><div id="historyList" class="list"></div></div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Borç grafiği</h3></div>
- <div class="card-body"><canvas id="financeChart" class="chart"></canvas><div class="chart-legend"><span><i style="background:#b04ba5"></i>Borç değişimi</span></div></div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Kasa grafiği</h3></div>
- <div class="card-body"><canvas id="vaultChart" class="chart"></canvas><div class="chart-legend"><span><i style="background:#27a8e8"></i>Kasa bakiyesi</span></div></div>
-</section>
-
-<section class="card span6">
- <div class="card-head"><h3 class="section">Ekstra borç ödemeleri</h3></div>
- <div class="card-body"><div id="extraHistory" class="list"></div></div>
-</section>
-
-<section class="card span12">
- <div class="card-head"><h3 class="section">Yedekleme ve uygulama yönetimi</h3></div>
- <div class="card-body">
-  <div class="row">
-   <button class="btn primary" onclick="backup()">JSON yedeği indir</button>
-   <label class="btn ghost" for="restoreFile">Yedek yükle</label>
-   <input class="hidden" id="restoreFile" type="file" accept="application/json" onchange="restore(event)">
-   <button class="btn ghost" onclick="exportCSV()">CSV indir</button>
-   <button class="btn danger" onclick="resetApp()">Uygulamayı sıfırla</button>
-  </div>
-  <p class="notice">Veriler bu cihazın tarayıcısında saklanır. Safari verileri silinirse yedek olmadan kaybolabilir.</p>
- </div>
-</section>
-</div>
-<nav class="v7nav" aria-label="Hızlı gezinme"><button data-v7jump="v7overview">Özet</button><button data-v7jump="v7analytics">Grafik</button><button data-v7jump="v7vault">Kasa</button><button data-v7jump="v7records">Ödeme</button><button data-v7jump="v7settings">Ayarlar</button></nav><div class="foot">VAKTORA · Kişisel finans planlayıcısı</div>
-</div>
-<div id="toast" class="toast hidden"></div>
-
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f5f6fa">
+    <title>VAKTORA — Zamanla özgürleş</title>
+    <link rel="stylesheet" href="./dashboard.css?v=1">
+    <link rel="icon" href="./vaktora.svg" type="image/svg+xml">
+    <meta name="apple-mobile-web-app-title" content="Vaktora">
+    <script defer src="./dashboard.js?v=1"></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="i-ozet" viewBox="0 0 24 24"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></symbol>
+      <symbol id="i-analiz" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l5-6 4 3 5-7"/></symbol>
+      <symbol id="i-kasa" viewBox="0 0 24 24"><path d="M20 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6M21 12h-5a2 2 0 0 0 0 4h5"/></symbol>
+      <symbol id="i-odemeler" viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM8 3v4m8-4v4M3 10h18m-13 5 2.5 2.5L16 13"/></symbol>
+      <symbol id="i-ayarlar" viewBox="0 0 24 24"><path d="M4 7h6m5 0h5M4 17h2m5 0h9M15 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 .01 0M12 7v5l3 2"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9M12 7a5 5 0 1 0 5 5M12 12l9-9m-4 4V3m0 4h4"/></symbol>
+      <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h5l3-8 4 16 3-8h5"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M3 8h17l-4-4M21 16H4l4 4"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="M5 15 16 4a2.8 2.8 0 0 1 4 4L9 19l-6 2zM14 6l4 4"/></symbol>
+      <symbol id="i-backup" viewBox="0 0 24 24"><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4M12 3v13m-5-5 5 5 5-5"/></symbol>
+      <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c6-5 8 5 15 0v11c-7 5-10-5-15 0"/></symbol>
+    </svg>
+    <header>
+      <div class="wrap top">
+        <a class="brand" href="#ozet"><img width="36" height="36" src="./vaktora.svg" alt="">VAKTORA</a>
+        <nav aria-label="Ana menü"><a href="#ozet"><svg class="icon" aria-hidden="true"><use href="#i-ozet"/></svg>Özet</a>
+          <a href="#analiz"><svg class="icon" aria-hidden="true"><use href="#i-analiz"/></svg>Analiz</a>
+          <a href="#kasa"><svg class="icon" aria-hidden="true"><use href="#i-kasa"/></svg>Kasa</a>
+          <a href="#odemeler"><svg class="icon" aria-hidden="true"><use href="#i-odemeler"/></svg>Ödemeler</a>
+          <a href="#ayarlar"><svg class="icon" aria-hidden="true"><use href="#i-ayarlar"/></svg>Ayarlar</a>
+        </nav>
+        <div class="clock" title="Türkiye saati"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg><span id="clock">Türkiye saati</span></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="ozet" class="page" aria-labelledby="overviewTitle">
+        <div class="page-heading">
+          <h1 id="overviewTitle" tabindex="-1">Genel bakış</h1>
+          <a class="btn primary" href="#yeni-kayit"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Kayıt ekle</a>
+        </div>
+        <div class="overview">
+          <section class="hero" id="v7overview">
+            <svg class="waves" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+              <defs><path id="curve" d="M-15 205 C135 5 285 390 470 95 S645 72 690 60"/></defs>
+              <use href="#curve" transform="translate(0 -48) rotate(8.399999999999999 440 120)"/>
+              <use href="#curve" transform="translate(0 -44) rotate(7.699999999999999 440 120)"/>
+              <use href="#curve" transform="translate(0 -40) rotate(7.0 440 120)"/>
+              <use href="#curve" transform="translate(0 -36) rotate(6.3 440 120)"/>
+              <use href="#curve" transform="translate(0 -32) rotate(5.6 440 120)"/>
+              <use href="#curve" transform="translate(0 -28) rotate(4.8999999999999995 440 120)"/>
+              <use href="#curve" transform="translate(0 -24) rotate(4.199999999999999 440 120)"/>
+              <use href="#curve" transform="translate(0 -20) rotate(3.5 440 120)"/>
+              <use href="#curve" transform="translate(0 -16) rotate(2.8 440 120)"/>
+              <use href="#curve" transform="translate(0 -12) rotate(2.0999999999999996 440 120)"/>
+              <use href="#curve" transform="translate(0 -8) rotate(1.4 440 120)"/>
+              <use href="#curve" transform="translate(0 -4) rotate(0.7 440 120)"/>
+              <use href="#curve" transform="translate(0 0) rotate(0.0 440 120)"/>
+              <use href="#curve" transform="translate(0 4) rotate(-0.7 440 120)"/>
+              <use href="#curve" transform="translate(0 8) rotate(-1.4 440 120)"/>
+              <use href="#curve" transform="translate(0 12) rotate(-2.0999999999999996 440 120)"/>
+              <use href="#curve" transform="translate(0 16) rotate(-2.8 440 120)"/>
+              <use href="#curve" transform="translate(0 20) rotate(-3.5 440 120)"/>
+              <use href="#curve" transform="translate(0 24) rotate(-4.199999999999999 440 120)"/>
+              <use href="#curve" transform="translate(0 28) rotate(-4.8999999999999995 440 120)"/>
+              <use href="#curve" transform="translate(0 32) rotate(-5.6 440 120)"/>
+              <use href="#curve" transform="translate(0 36) rotate(-6.3 440 120)"/>
+              <use href="#curve" transform="translate(0 40) rotate(-7.0 440 120)"/>
+              <use href="#curve" transform="translate(0 44) rotate(-7.699999999999999 440 120)"/>
+              <use href="#curve" transform="translate(0 48) rotate(-8.399999999999999 440 120)"/>
+            </svg>
+            <div class="intro">
+              <div><span class="eyebrow">Borç planı</span>
+                <h2>İlk planını oluştur</h2>
+                <p>Borç tutarını ve hedef tarihini gir. Kalan borcunu ve günlük ilerlemeni buradan takip et.</p>
+                <a class="btn light" href="#ayarlar">Plan oluştur <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+              </div>
+              <div class="orbit"><svg class="icon" aria-hidden="true"><use href="#i-flag"/></svg></div>
+            </div>
+            <div class="with-plan">
+              <div class="hero-top">
+                <div>
+                  <div class="hero-label">Tahmini kalan borç <span id="v7live">PLAN</span></div>
+                  <div id="v7amount">—</div>
+                  <a class="edit" href="#ayarlar">Planı düzenle <svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></a>
+                </div>
+                <div class="v7ring">
+                  <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="v7gradient"><stop stop-color="#b9afff"></stop><stop offset="1" stop-color="#72f3da"></stop></linearGradient></defs><circle cx="60" cy="60" r="49" fill="none" stroke="#ffffff25" stroke-width="9"></circle><circle id="v7ring" cx="60" cy="60" r="49" fill="none" stroke="url(#v7gradient)" stroke-width="9" stroke-linecap="round" stroke-dasharray="0 308"></circle></svg><div class="v7center">
+                    <b id="v7percent">0%</b><small>Tamamlandı</small>
+                  </div>
+                </div>
+              </div>
+              <div class="v7stats">
+                <div>
+                  <small>Azalan borç</small><b id="v7saved">—</b>
+                </div>
+                <div>
+                  <small>Saniyelik hız</small><b id="v7speed">—</b>
+                </div>
+                <div>
+                  <small>Günlük hız</small><b id="v7day">—</b>
+                </div>
+              </div>
+              <div class="v7milestones" id="v7milestones">
+                <span class="v7mile">10%</span><span class="v7mile">25%</span><span class="v7mile">50%</span><span class="v7mile">75%</span><span class="v7mile">100%</span>
+              </div>
+              <div id="v7next"></div>
+            </div>
+          </section>
+          <section class="card funds with-plan">
+            <div class="card-head">
+              <h2><svg class="icon" aria-hidden="true"><use href="#i-kasa"></use></svg>Aktarılabilir tutar</h2>
+            </div>
+            <span class="head-value" id="available">₺0,00</span>
+            <div class="card-body">
+              <div class="balance-row">
+                <span>Toplam biriken</span><strong id="reduced">₺0,00</strong>
+              </div>
+              <div class="balance-row">
+                <span>Kasaya aktarılan</span><strong id="transferredDisplay">₺0,00</strong>
+              </div>
+              <div class="balance-row">
+                <span>Başlangıç borcu</span><strong id="initialDisplay">₺0,00</strong>
+              </div>
+              <div class="balance-row">
+                <span>Hedefe kalan</span><strong id="remainingDays">-</strong>
+              </div>
+            </div>
+            <a class="btn soft" href="#kasa">Kasaya git <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></section>
+          <a href="#kasa" class="card intro vault-link"><h2><svg class="icon" aria-hidden="true"><use href="#i-kasa"/></svg>Kasa bakiyesi</h2><b id="startBalance"></b><span class="link">Kasaya git <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></span></a>
+        </div>
+        <div class="columns">
+          <div class="stack preview">
+            <section class="card upcoming">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-odemeler"/></svg>Sıradaki kayıtlar</h2>
+                <a class="link" href="#odemeler">Tümü <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></div>
+              <div id="upcoming"></div>
+            </section>
+            <section class="card ticker">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg>USDT / TRY · Binance TR</h2>
+                <span class="status" id="wsStatus">BAĞLANIYOR</span></div>
+              <div class="card-body"><strong id="rate">Kur bekleniyor…</strong><small id="rateMeta">Bağlantı kuruluyor</small></div>
+            </section>
+          </div>
+          <div class="stack with-plan">
+            <section class="card debt">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Plan detayları</h2>
+                <a class="link" href="#analiz">Analiz <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a>
+              </div>
+              <div class="progress-wrap">
+                <div class="progress-top">
+                  <span>Borç ödeme ilerlemesi</span><strong id="progressPercent">%0</strong>
+                </div>
+                <div class="progress">
+                  <div class="progress-fill" id="debtProgress"></div>
+                </div>
+                <div class="progress-label">
+                  <span>Başlangıç</span><span>Hedef: %100</span>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="balance-row">
+                  <span>Kalan borç</span><strong id="debtMain">₺0,00</strong>
+                </div>
+                <div class="balance-row">
+                  <span>USD karşılığı</span><strong id="debtUsd">-</strong>
+                </div>
+                <div class="balance-row">
+                  <span>Hedef tarihi ve saati</span><strong id="targetDate">-</strong>
+                </div>
+                <div class="balance-row">
+                  <span>Aylık borç ödemesi</span><strong id="monthlyDisplay">₺0,00</strong>
+                </div>
+                <div class="balance-row">
+                  <span>Ekstra ödemeler</span><strong id="extraPaidDisplay">₺0,00</strong>
+                </div>
+              </div>
+              <div class="metrics">
+                <div class="metric">
+                  <label>Azalan borç</label><b id="reducedUsd">-</b>
+                </div>
+                <div class="metric">
+                  <label>Hedefe kalan</label><b id="remainingUsd">-</b>
+                </div>
+                <div class="metric">
+                  <label>Durum</label><b id="debtStatus">Aktif</b>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="analiz" class="page">
+        <div class="page-heading">
+          <h1 tabindex="-1">Analiz</h1>
+          <a class="link" href="#ayarlar">Plan ayarları <svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></a></div>
+        <div class="stack">
+          <div class="columns">
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-analiz"></use></svg>Borç grafiği</h2>
+              </div>
+              <div class="card-body">
+                <canvas id="financeChart" class="chart" role="img" aria-label="Borç değişimi"></canvas><div class="chart-legend"><span><i style="background:#b04ba5"></i>Borç değişimi</span></div>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-kasa"></use></svg>Kasa grafiği</h2>
+              </div>
+              <div class="card-body">
+                <p class="empty" id="noVaultChart" hidden>Bu para biriminde henüz kasa hareketi yok.</p>
+                <canvas id="vaultChart" class="chart" role="img" aria-label="Kasa bakiyesi"></canvas><div class="chart-legend"><span><i style="background:#27a8e8"></i>Kasa bakiyesi</span></div>
+              </div>
+            </section>
+          </div>
+          <div class="columns">
+            <section class="card" id="vklab">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-wave"></use></svg>Anlık hız</h2>
+                <span class="vktag">SAYAÇ</span>
+              </div>
+              <div class="card-body">
+                <div class="vkwave">
+                  <canvas id="vkwave" aria-hidden="true"></canvas><div>
+                    <small>AKIŞ HIZI / SANİYE</small><strong id="vkflow">—</strong>
+                  </div>
+                </div>
+                <div class="vkstats">
+                  <div>
+                    <small>Zaman ilerlemesi</small><b id="vktime">—</b><div class="vktrack"><i id="vktimebar"></i></div>
+                  </div>
+                  <div>
+                    <small>Sonraki hedefe kalan</small><b id="vknext">—</b>
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="card" id="v7analytics">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-analiz"></use></svg>Plan hızları</h2>
+                <span class="head-value" id="v7mult">—</span>
+              </div>
+              <div class="card-body">
+                <div class="v7chartmeta">
+                  <span>İlk kayıt <b id="v7first">—</b></span><span>Son kayıt <b id="v7last">—</b></span>
+                </div>
+                <canvas id="v7plot" class="v7plot" aria-label="Kaydedilmiş planların saniyelik hız grafiği" role="img"></canvas><div class="v7axis">
+                  <span>İlk plan</span><span>Son plan</span>
+                </div>
+                <p class="notice" id="v7plotnote">Gerçek plan kayıtlarından oluşturulur; aynı para birimi karşılaştırılır.</p>
+              </div>
+            </section>
+          </div>
+          <section class="card">
+            <div class="card-head">
+              <h2><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Borç ödeme analizi</h2>
+              <span class="head-value" id="paidPercent">%0</span>
+            </div>
+            <div class="donut-area">
+              <div class="donut">
+                <svg viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="48" fill="none" stroke="#f0edf0" stroke-width="12"></circle>
+                  <circle id="donutPaid" cx="60" cy="60" r="48" fill="none" stroke="#b04ba5" stroke-width="12" stroke-linecap="round" stroke-dasharray="0 302"></circle>
+                </svg><div class="donut-center">
+                  <strong id="donutPercent">%0</strong><small>TAMAMLANDI</small>
+                </div>
+              </div>
+              <div class="legend">
+                <div class="legend-item">
+                  <span class="dot" style="background:#b04ba5"></span><span>Azalan: <b id="legendPaid">₺0</b></span>
+                </div>
+                <div class="legend-item">
+                  <span class="dot" style="background:#eee"></span><span>Kalan: <b id="legendDebt">₺0</b></span>
+                </div>
+              </div>
+            </div>
+            <div class="speed-box">
+              <div class="speed-item highlight">
+                <small>Saniyelik borç azalma hızı</small><strong id="secondSpeed">₺0,00000000 / sn</strong>
+              </div>
+              <div class="speed-item">
+                <small>Dakikalık azalma</small><strong id="minuteSpeed">₺0</strong>
+              </div>
+              <div class="speed-item">
+                <small>Saatlik azalma</small><strong id="hourlySpeed">₺0</strong>
+              </div>
+              <div class="speed-item">
+                <small>Günlük azalma</small><strong id="dailySpeed">₺0</strong>
+              </div>
+              <div class="speed-item">
+                <small>Tahmini bitiş</small><strong id="estimatedEnd">-</strong>
+              </div>
+              <div class="speed-item">
+                <small>Hedefe kalan süre</small><strong id="remainingTime">-</strong>
+              </div>
+              <div class="speed-item">
+                <small>Önceki plan hızı</small><strong id="previousSpeed">-</strong>
+              </div>
+              <div class="speed-item highlight">
+                <small>Önceki plana göre hız değişimi</small><strong id="speedChange">-</strong>
+              </div>
+              <div class="speed-item">
+                <small>İlk plana göre hız değişimi</small><strong id="firstSpeedChange">-</strong>
+              </div>
+              <div class="speed-item">
+                <small>Plan başlangıcı (TR)</small><strong id="startDisplay">-</strong>
+              </div>
+              <div class="speed-item" style="grid-column:1/-1">
+                <small>Son plan hızları</small><div id="speedHistory"></div>
+              </div>
+            </div>
+          </section>
+          <div class="columns">
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-wave"></use></svg>Başlangıç senaryosu</h2>
+                <span class="vktag">SİMÜLASYON</span>
+              </div>
+              <div class="card-body">
+                <p class="notice">Aynı borç ve bitiş tarihiyle planı daha sonra yeniden başlatırsan ne olur? Gerçek kayıtların değişmez.</p>
+                <div class="vkstats">
+                  <div>
+                    <small>Yeni başlangıç</small><b id="vksimdate">—</b>
+                  </div>
+                  <div>
+                    <small>Yeni hız / sn</small><b id="vksimrate">—</b>
+                  </div>
+                </div>
+                <canvas id="vkforecast" class="vkchart" role="img" aria-label="Tahmini hızlanma eğrisi"></canvas><div class="vkaxis">
+                  <span>Şimdi</span><span>Hedefe yakın</span>
+                </div>
+                <label for="vkslider" class="notice">Başlangıcı ileri taşı</label><input id="vkslider" type="range" min="0" max="99" value="50"><p class="notice" id="vksimnote"></p>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-odemeler"></use></svg>Günlük plan</h2>
+                <span class="vktag">TAHMİN</span>
+              </div>
+              <div class="card-body">
+                <div class="vkcalhead">
+                  <button type="button" id="vkhprev" aria-label="Önceki ay">‹</button><b id="vkhmonth"></b><button type="button" id="vkhnext" aria-label="Sonraki ay">›</button>
+                </div>
+                <div id="vkhgrid" class="vkgrid"></div>
+                <p id="vkhdetail" class="vkpreview"></p>
+                <p class="notice">Renkler ilk plana göre tahmini günlük azalmayı gösterir.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="kasa" class="page">
+        <div class="page-heading">
+          <h1 tabindex="-1">Kasa</h1>
+        </div>
+        <div class="columns">
+          <div class="stack">
+            <section class="card vault">
+              <div class="card-head">
+                <h2 id="v7vault"><svg class="icon" aria-hidden="true"><use href="#i-kasa"></use></svg>Kasa bakiyesi</h2>
+                <span class="head-value" id="vaultTotal">₺0,00</span>
+              </div>
+              <div class="card-body">
+                <div class="balance-row">
+                  <span>USD karşılığı</span><strong id="vaultUsd">-</strong>
+                </div>
+                <div class="balance-row">
+                  <span>Kasaya giriş sayısı</span><strong id="vaultCount">0</strong>
+                </div>
+                <div class="balance-row"><span>Aktarılabilir tutar</span><strong id="transferAmount"></strong></div>
+                <button class="btn good" onclick="transferToVault()">Biriken tutarı kasaya aktar</button>
+                <p class="notice">Aktarım kaydındaki “Geri al” işlemi tutarı kasadan çıkarır ve borç hesabına geri ekler.</p>
+              </div>
+            </section>
+            <section class="card entry">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-swap"></use></svg>Kasa hareketi ekle</h2>
+              </div>
+              <div class="card-body">
+                <div class="field">
+                  <label for="vType">İşlem türü</label><select id="vType"><option value="in">Para ekle</option>
+                    <option value="out">Para çek</option></select>
+                </div>
+                <div class="field">
+                  <label for="vAmount">Tutar</label><input id="vAmount" type="number" min="0.01" step="0.01" placeholder="0,00" inputmode="decimal">
+                </div>
+                <div class="field">
+                  <label for="vCurrency">Para birimi</label><select id="vCurrency"><option>TRY</option>
+                    <option>USD</option>
+                    <option>EUR</option></select>
+                </div>
+                <div class="field">
+                  <label for="vNote">Açıklama</label><input id="vNote" placeholder="Açıklama">
+                </div>
+                <button class="btn primary" onclick="addVault()">Kasaya işle</button>
+              </div>
+            </section>
+          </div>
+          <div class="stack">
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Kasa hareketleri</h2>
+              </div>
+              <div class="card-body list" id="vaultList"></div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-target"></use></svg>Ekstra borç ödemeleri</h2>
+              </div>
+              <div class="card-body">
+                <div id="extraHistory" class="list"></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="odemeler" class="page">
+        <div class="page-heading">
+          <h1 tabindex="-1">Ödemeler</h1>
+          <a class="btn primary" href="#yeni-kayit"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Kayıt ekle</a></div>
+        <div class="columns">
+          <div class="stack">
+            <section class="card">
+              <div class="card-head">
+                <h2 id="v7records"><svg class="icon" aria-hidden="true"><use href="#i-odemeler"></use></svg>Ödemeler ve hatırlatmalar</h2>
+              </div>
+              <div class="card-body">
+                <div class="tabs">
+                  <button class="tab active" onclick="setFilter('all',this)">Tümü</button>
+                  <button class="tab" onclick="setFilter('payment',this)">Ödemeler</button>
+                  <button class="tab" onclick="setFilter('reminder',this)">Hatırlatmalar</button>
+                  <button class="tab" onclick="setFilter('late',this)">Geciken</button>
+                </div>
+                <div id="recordList" class="list"></div>
+              </div>
+            </section>
+            <section class="card">
+              <div class="card-head">
+                <h2><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>Ödeme geçmişi</h2>
+              </div>
+              <div class="card-body">
+                <div id="historyList" class="list"></div>
+              </div>
+            </section>
+          </div>
+          <section id="yeni-kayit" aria-label="Yeni kayıt" tabindex="-1" class="card entry">
+            <div class="card-head">
+              <h2><svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>Ödeme veya hatırlatma ekle</h2>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label for="rName">Kayıt adı</label><input id="rName" placeholder="Örn. Kasko">
+              </div>
+              <div class="field">
+                <label for="rAmount">Tutar</label><input id="rAmount" type="number" min="0" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field wide">
+                <label for="rDue">Vade tarihi ve saati</label><input id="rDue" type="datetime-local" step="60">
+              </div>
+              <div class="field">
+                <label for="rType">Tür</label><select id="rType"><option value="payment">Ödeme</option>
+                  <option value="reminder">Hatırlatma</option></select>
+              </div>
+              <div class="field">
+                <label for="rRepeat">Tekrar</label><select id="rRepeat"><option value="none">Tek seferlik</option>
+                  <option value="monthly">Her ay</option>
+                  <option value="yearly">Her yıl</option></select>
+              </div>
+              <div class="field wide">
+                <label for="rNote">Not</label><input id="rNote" placeholder="İsteğe bağlı">
+              </div>
+              <button class="btn primary" onclick="addRecord()">Kaydı ekle</button>
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="ayarlar" class="page">
+        <div class="page-heading">
+          <h1 tabindex="-1">Ayarlar</h1>
+        </div>
+        <div class="columns settings">
+          <section class="card entry finance">
+            <div class="card-head">
+              <h2 id="v7settings"><svg class="icon" aria-hidden="true"><use href="#i-ayarlar"></use></svg>Finans ayarları</h2>
+            </div>
+            <div class="card-body">
+              <div class="field">
+                <label for="fDebt">Başlangıç borcu</label><input id="fDebt" type="number" min="0" step="0.01" inputmode="decimal">
+              </div>
+              <div class="field">
+                <label for="fCurrency">Para birimi</label><select id="fCurrency"><option value="TRY">TRY · Türk lirası</option>
+                  <option value="USD">USD · Dolar</option>
+                  <option value="EUR">EUR · Euro</option></select>
+              </div>
+              <div class="field">
+                <label for="fIncome">Aylık gelir</label><input id="fIncome" type="number" min="0" step="0.01" inputmode="decimal"><small id="incomeUsd"></small>
+              </div>
+              <div class="field">
+                <label for="fMonthly">Aylık borca ayrılan</label><input id="fMonthly" type="number" min="0" step="0.01" inputmode="decimal"><small id="monthlyUsd"></small>
+              </div>
+              <div class="field wide">
+                <label for="fStart">Başlangıç tarihi ve saati (Türkiye)</label><input id="fStart" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fStart">Takvimden gün ve saat seç ›</button><button class="btn ghost" onclick="el('fStart').value=toLocalInput(Date.now())">Şimdi</button><small>Kaydettiğinde sayaç, başlangıç borcunun tamamıyla seçtiğin tarihten yeniden başlar.</small>
+              </div>
+              <div class="field wide">
+                <label for="fTarget">Borç bitiş hedefi (Türkiye)</label>
+                <input id="fTarget" type="datetime-local" step="60"><button class="vkdate" type="button" data-vkdate="fTarget">Takvimden gün ve saat seç ›</button><div class="vkpreview" id="vkpreview"></div>
+                <small>Hedef tarih modunda borcun bu anda sıfırlanması planlanır.</small>
+              </div>
+              <div class="field wide">
+                <label for="fMode">Hesaplama yöntemi</label><select id="fMode"><option value="target">Hedef tarih ve saate göre</option>
+                  <option value="monthly">Aylık birikime göre</option></select>
+              </div>
+              <button class="btn primary" onclick="saveFinance()">Ayarları kaydet</button>
+              <button class="btn danger" onclick="resetAccrual()">Sayacı sıfırla</button>
+              <p class="notice">Sayacı sıfırladığında plan, başlangıç borcunun tamamıyla yeniden başlar.</p>
+            </div>
+          </section>
+          <section class="card management">
+            <div class="card-head">
+              <h2><svg class="icon" aria-hidden="true"><use href="#i-backup"></use></svg>Yedekleme ve yönetim</h2>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <button class="btn primary" onclick="backup()">JSON yedeği indir</button>
+                <label class="btn ghost" for="restoreFile">Yedek yükle</label>
+                <input class="file-input" id="restoreFile" type="file" accept="application/json" onchange="restore(event)">
+                <button class="btn ghost" onclick="exportCSV()">CSV indir</button>
+                <button class="btn danger" onclick="resetApp()">Uygulamayı sıfırla</button>
+              </div>
+              <p class="notice">Veriler bu cihazın tarayıcısında saklanır. Safari verileri silinirse yedek olmadan kaybolabilir.</p>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+    <div id="toast" role="status" class="toast hidden"></div>
 <script>
 'use strict';
 
@@ -930,5 +1203,5 @@ window.addEventListener('beforeunload',()=>{
 });
 </script>
 <script src="./visual-v7.js?v=7"></script>
-<dialog id="vkdialog" class="vkdialog"><form method="dialog"><div class="vkcalhead"><h2 id="vktitle">Tarih seç</h2><button value="cancel" aria-label="Kapat">×</button></div><small>Türkiye saati · UTC+3</small><div class="vkcalhead"><button type="button" id="vkprev" aria-label="Önceki ay">‹</button><input type="month" id="vkmonth" aria-label="Ay ve yıl"><button type="button" id="vknmonth" aria-label="Sonraki ay">›</button></div><div id="vkgrid" class="vkgrid"></div><div class="vkquick"><button type="button" data-vkquick="now">Şimdi</button><button type="button" data-vkquick="week">+7 gün</button><button type="button" data-vkquick="end">Ay sonu</button></div><div class="vktimepick"><label>Saat<select id="vkhour"></select></label><label>Dakika<select id="vkminute"></select></label></div><div id="vkchosen" class="vkpreview"></div><button value="apply" class="btn primary vkapply">Tarihi uygula</button></form></dialog><script src="./vaktora.js?v=8"></script></body>
+<dialog aria-labelledby="vktitle" id="vkdialog" class="vkdialog"><form method="dialog"><div class="vkcalhead"><h2 id="vktitle">Tarih seç</h2><button value="cancel" aria-label="Kapat">×</button></div><small>Türkiye saati · UTC+3</small><div class="vkcalhead"><button type="button" id="vkprev" aria-label="Önceki ay">‹</button><input type="month" id="vkmonth" aria-label="Ay ve yıl"><button type="button" id="vknmonth" aria-label="Sonraki ay">›</button></div><div id="vkgrid" class="vkgrid"></div><div class="vkquick"><button type="button" data-vkquick="now">Şimdi</button><button type="button" data-vkquick="week">+7 gün</button><button type="button" data-vkquick="end">Ay sonu</button></div><div class="vktimepick"><label>Saat<select id="vkhour"></select></label><label>Dakika<select id="vkminute"></select></label></div><div id="vkchosen" class="vkpreview"></div><button value="apply" class="btn primary vkapply">Tarihi uygula</button></form></dialog><script src="./vaktora.js?v=8"></script></body>
 </html>
