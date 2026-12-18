@@ -11,19 +11,19 @@ function graph(history,c){
  canvas.width=Math.round(w*dpr);canvas.height=h*dpr;const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(dpr,dpr);
  const pad={l:12,r:14,t:20,b:24},cw=w-pad.l-pad.r,ch=h-pad.t-pad.b;
  const max=Math.max(1e-12,...history.map(x=>Number(x.speed)||0));
- ctx.strokeStyle='#eee8f1';for(let i=0;i<4;i++){let y=pad.t+ch*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}
- if(!history.length){ctx.fillStyle='#756b82';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('Henüz hız kaydı yok',w/2,h/2);return}
+ ctx.strokeStyle='#ffffff16';for(let i=0;i<4;i++){let y=pad.t+ch*i/3;ctx.beginPath();ctx.moveTo(pad.l,y);ctx.lineTo(w-pad.r,y);ctx.stroke()}
+ if(!history.length){ctx.fillStyle='#c2bdd6';ctx.font='12px sans-serif';ctx.textAlign='center';ctx.fillText('Henüz hız kaydı yok',w/2,h/2);return}
  const points=history.map((x,i)=>({x:history.length===1?w/2:pad.l+i*cw/(history.length-1),y:pad.t+ch*(1-Math.max(0,x.speed)/max)}));
- if(points.length>1){const g=ctx.createLinearGradient(0,pad.t,0,h);g.addColorStop(0,'#b04ba54d');g.addColorStop(1,'#b04ba500');ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineTo(points.at(-1).x,h-pad.b);ctx.lineTo(points[0].x,h-pad.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#98408f';ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.stroke()}
- points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,i===points.length-1?5:3,0,Math.PI*2);ctx.fillStyle=i===points.length-1?'#98408f':'#c58abb';ctx.fill()});
+ if(points.length>1){const g=ctx.createLinearGradient(0,pad.t,0,h);g.addColorStop(0,'#ad79ff55');g.addColorStop(1,'#ad79ff00');ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.lineTo(points.at(-1).x,h-pad.b);ctx.lineTo(points[0].x,h-pad.b);ctx.closePath();ctx.fillStyle=g;ctx.fill();ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.strokeStyle='#c5a5ff';ctx.lineWidth=2.8;ctx.lineJoin='round';ctx.stroke()}
+ points.forEach((p,i)=>{ctx.beginPath();ctx.arc(p.x,p.y,i===points.length-1?5:3,0,Math.PI*2);ctx.fillStyle=i===points.length-1?'#c5a5ff':'#9b75dc';ctx.fill()});
 }
 function refresh(){
  const f=db.finance,c=f.currency,r=remaining(),p=f.initial>0?Math.max(0,Math.min(100,(f.initial-r)/f.initial*100)):0,s=secondRate();
  put('v7amount',money(r,c));put('v7percent',num(p,2)+'%');put('v7saved',money(reduced(),c));put('v7speed',money(s,c,8));put('v7day',money(s*86400,c));put('v7live',!f.initial?'PLAN':r<=0?'BİTTİ':Date.now()<f.lastAccrual?'BEKLİYOR':'CANLI');
- by('v7ring').setAttribute('stroke-dasharray',(p*2*Math.PI*49/100)+' '+(2*Math.PI*49));
+ paintArc(by('v7ring'),p);
  const reached=levels.filter(x=>p>=x).length,plan=f.planId||f.startedAt;
  by('v7milestones').querySelectorAll('.v7mile').forEach((e,i)=>e.classList.toggle('done',i<reached));
- if(lastPlan===plan&&lastMilestone!==null&&reached>lastMilestone){const e=by('v7overview');e.classList.remove('v7celebrate');void e.offsetWidth;e.classList.add('v7celebrate')}
+ if(lastPlan===plan&&lastMilestone!==null&&reached>lastMilestone){by('v7overview').dispatchEvent(new Event('milestone'))}
  lastPlan=plan;lastMilestone=reached;
  const next=levels[reached];put('v7next',!f.initial?'Plan oluşturduğunda hedeflerin burada görünecek.':next?'Sonraki hedef %'+next+' · '+money(Math.max(0,f.initial*next/100-reduced()),c)+' kaldı':'Tebrikler! Plan tamamlandı.');
  const hist=(Array.isArray(f.speedHistory)?f.speedHistory:[]).filter(x=>x.currency===c&&Number.isFinite(x.speed)&&x.speed>=0),first=hist[0],last=hist[hist.length-1];
